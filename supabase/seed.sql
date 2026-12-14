@@ -1,0 +1,2 @@
+-- Seed de desarrollo local.
+-- Los catálogos base (tipos_documento y tabulador_poliza) viven en migraciones.

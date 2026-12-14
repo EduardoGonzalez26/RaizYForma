@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="author" content="Webi — Jorge Gómez">
+  <meta name="description" content="Plan de desarrollo de la Fase 1 del portal de expedientes de Raíz y Forma: alcance, arquitectura, stack, seguridad, cronograma y costos.">
+  <title>Webi — Plan de desarrollo Fase 1 · Raíz y Forma</title>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="styles-interno.css">
+</head>
+<body>
+
+  <!-- ================= PORTADA ================= -->
+  <section class="cover">
+    <div class="cover-panel">
+      <div class="cover-top">
+        <img class="cover-logo" src="assets/webi-logo-white.svg" alt="Webi">
+        <div class="cover-badge">Documento interno</div>
+      </div>
+
+      <div class="cover-main">
+        <div class="kicker">Plan de desarrollo · Versión 1.0</div>
+        <h1>Fase 1<br><span class="accent">Portal de expedientes</span></h1>
+        <div class="cover-rule"></div>
+        <p class="cover-sub">Arquitectura, stack tecnológico y cronograma para digitalizar la captura de datos y documentos de Raíz y Forma.</p>
+      </div>
+
+      <div>
+        <div class="cover-meta">
+          <div>
+            <div class="meta-label">Cliente</div>
+            <div class="meta-value">Raíz y Forma</div>
+          </div>
+          <div>
+            <div class="meta-label">Autor</div>
+            <div class="meta-value">Jorge Gómez</div>
+          </div>
+          <div>
+            <div class="meta-label">Fecha</div>
+            <div class="meta-value">11 de diciembre de 2026</div>
+          </div>
+          <div>
+            <div class="meta-label">Versión</div>
+            <div class="meta-value">1.1</div>
+          </div>
+        </div>
+        <p class="cover-footnote">Documento de uso interno de Webi. No distribuir al cliente.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESUMEN ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">Resumen ejecutivo</div>
+      <h2>La Fase 1 en una página</h2>
+    </div>
+
+    <p class="lead">La Fase&nbsp;1 digitaliza la captura de datos y documentos de los actores de una póliza. El resultado es un portal con enlaces personales de captura, un panel administrativo tipo CRM para Raíz y Forma y la generación del paquete que hoy se envía al proveedor de investigación.</p>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="num">3</div>
+        <div class="label">semanas de desarrollo</div>
+      </div>
+      <div class="kpi">
+        <div class="num">8</div>
+        <div class="label">módulos funcionales</div>
+      </div>
+      <div class="kpi">
+        <div class="num">4</div>
+        <div class="label">hitos de pago</div>
+      </div>
+      <div class="kpi">
+        <div class="num">2</div>
+        <div class="label">entornos: staging y producción</div>
+      </div>
+      <div class="kpi">
+        <div class="num">$30–45</div>
+        <div class="label">USD/mes de infraestructura</div>
+      </div>
+    </div>
+
+    <div class="twocol">
+      <div class="card">
+        <h4>Incluye</h4>
+        <ul style="margin-bottom:0">
+          <li>Expedientes y actores por póliza.</li>
+          <li>Enlaces personales de captura.</li>
+          <li>Formularios PF/PM y fiador.</li>
+          <li>Carga y checklist de documentos.</li>
+          <li>CRM de estatus e historial.</li>
+          <li>Paquete ZIP + ficha PDF.</li>
+          <li>Auditoría de accesos y descargas.</li>
+        </ul>
+      </div>
+      <div class="card white">
+        <h4>No incluye</h4>
+        <ul style="margin-bottom:0">
+          <li>Generación de contratos y pagarés (Fase&nbsp;2).</li>
+          <li>Investigación de crédito o antecedentes.</li>
+          <li>Integración con la firma electrónica.</li>
+          <li>Rediseño del sitio público.</li>
+          <li>App móvil nativa.</li>
+          <li>Migración de expedientes históricos.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Decisiones ya tomadas</h3>
+    <div class="decision-grid">
+      <div class="decision-item">Next.js sobre Railway para la aplicación.</div>
+      <div class="decision-item">Supabase para base de datos, archivos y autenticación.</div>
+      <div class="decision-item">Panel CRM dentro de la misma aplicación.</div>
+      <div class="decision-item">Acceso de actores con enlace tokenizado como base.</div>
+      <div class="decision-item">Paquete de investigación: ZIP + ficha PDF.</div>
+      <div class="decision-item">Correo automático para enlaces; WhatsApp manual desde el panel.</div>
+    </div>
+
+    <div class="callout">
+      <p><strong>Pendiente del cliente:</strong> confirmar el mecanismo definitivo de acceso, el catálogo de estatus, el checklist de documentos, el tabulador de póliza, el proveedor de correo, el formato exacto del paquete y el aviso de privacidad. Son decisiones de la primera semana y no bloquean el inicio técnico.</p>
+    </div>
+  </section>
+
+  <!-- ================= 01 ALCANCE ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">01 · Alcance</div>
+      <h2>Objetivo, alcance y supuestos</h2>
+    </div>
+
+    <p class="lead"><strong>Objetivo:</strong> sustituir el expediente manual (Excel, correo y WhatsApp) por un portal que concentre datos, documentos y estatus, y que entregue al proveedor de investigación un paquete ordenado por póliza.</p>
+
+    <div class="twocol">
+      <div class="card">
+        <h4>Dentro del alcance</h4>
+        <ul style="margin-bottom:0">
+          <li>Portal responsive para arrendador, inquilino PF/PM y fiador.</li>
+          <li>Panel administrativo para el personal de Raíz y Forma.</li>
+          <li>Gestión de expedientes, actores y enlaces de captura.</li>
+          <li>Formularios validados y checklist documental.</li>
+          <li>Almacenamiento privado y visor de documentos.</li>
+          <li>Estatus, notas e historial del expediente.</li>
+          <li>Paquete para investigación y auditoría de descargas.</li>
+        </ul>
+      </div>
+      <div class="card white">
+        <h4>Fuera del alcance</h4>
+        <ul style="margin-bottom:0">
+          <li>Contratos, póliza y pagarés automáticos (Fase&nbsp;2).</li>
+          <li>Investigación de crédito y antecedentes.</li>
+          <li>Integración operativa con WeTrust.</li>
+          <li>Rediseño del sitio público de Raíz y Forma.</li>
+          <li>Aplicación móvil nativa.</li>
+          <li>Migración de expedientes históricos.</li>
+          <li>Facturación, cobranza o CRM comercial.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Supuestos de trabajo</h3>
+    <ul>
+      <li><strong>Calendario:</strong> tres semanas de desarrollo para la Fase&nbsp;1, con revisión semanal en staging.</li>
+      <li><strong>Contenido:</strong> Raíz y Forma entrega el checklist, los campos obligatorios, el catálogo de estatus, el tabulador de póliza, el proveedor de correo y el aviso de privacidad en la primera semana.</li>
+      <li><strong>Acceso:</strong> se implementa con enlaces tokenizados; si el cliente elige cuentas, el cambio se evalúa con su impacto en tiempo.</li>
+      <li><strong>Notificaciones:</strong> el enlace sale automáticamente por correo y Raíz y Forma lo comparte por WhatsApp. Las correcciones se solicitan por sus medios.</li>
+      <li><strong>Paquete:</strong> la entrega al proveedor de investigación es manual, desde el panel de Raíz y Forma.</li>
+      <li><strong>Organización:</strong> una sola instancia para Raíz y Forma, sin multi-empresa.</li>
+      <li><strong>Datos:</strong> no se migran expedientes previos; se arranca con expedientes nuevos.</li>
+    </ul>
+
+    <div class="callout dark">
+      <p><strong>Criterio de éxito.</strong> Un actor completa su captura desde el celular, Raíz y Forma revisa el expediente completo en el panel y descarga el paquete de investigación, con cada acción registrada en la auditoría.</p>
+    </div>
+  </section>
+
+  <!-- ================= 02 MÓDULOS ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">02 · Construcción</div>
+      <h2>Módulos de la Fase 1</h2>
+    </div>
+
+    <p class="lead">Ocho módulos, un solo flujo. Cada módulo tiene un criterio de aceptación verificable para evitar discusiones de alcance al final del proyecto.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:19%">Módulo</th>
+            <th style="width:50%">Qué incluye</th>
+            <th style="width:31%">Criterio de aceptación</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>M1 · Acceso y autenticación</strong></td>
+            <td>Login del personal con Supabase Auth y sesiones seguras. Sin registro público. Actores con enlace personal.</td>
+            <td>El personal entra y opera; un enlace válido abre el formulario; no hay acceso cruzado entre actores.</td>
+          </tr>
+          <tr>
+            <td><strong>M2 · Expedientes y actores</strong></td>
+            <td>Alta, edición y archivo de expedientes. Folio, tipo de inmueble, actores por perfil y relación con la póliza.</td>
+            <td>Crear, editar y archivar un expediente con historial; el detalle lista a todos sus actores.</td>
+          </tr>
+          <tr>
+            <td><strong>M3 · Enlaces de captura</strong></td>
+            <td>Generación, reenvío, revocación y vencimiento de enlaces. Registro del último uso.</td>
+            <td>Un enlace revocado o vencido no permite captura; el vigente abre el formulario correcto.</td>
+          </tr>
+          <tr>
+            <td><strong>M4 · Formularios</strong></td>
+            <td>Arrendador, inquilino PF, inquilino PM y fiador. Validaciones en línea y resumen antes de enviar.</td>
+            <td>Cada perfil completa su captura con campos obligatorios y mensajes de error claros.</td>
+          </tr>
+          <tr>
+            <td><strong>M5 · Documentos</strong></td>
+            <td>Carga multiarchivo, tipos y tamaños permitidos, estatus por documento y reemplazo controlado.</td>
+            <td>Los documentos son privados, visibles solo en el panel y el checklist se actualiza al instante.</td>
+          </tr>
+          <tr>
+            <td><strong>M6 · CRM y revisión</strong></td>
+            <td>Listado con filtros, detalle del expediente, notas internas, cambio de estatus e historial.</td>
+            <td>Raíz y Forma gestiona el ciclo completo del expediente sin salir del panel.</td>
+          </tr>
+          <tr>
+            <td><strong>M7 · Paquete de investigación</strong></td>
+            <td>ZIP con documentos originales y ficha de datos en PDF. Descarga auditada.</td>
+            <td>El paquete se descarga íntegro y cada descarga queda registrada.</td>
+          </tr>
+          <tr>
+            <td><strong>M8 · Auditoría y seguridad</strong></td>
+            <td>Registro de accesos, envíos, consultas, descargas y cambios de estatus. Rate limits, backups y headers.</td>
+            <td>Las acciones críticas son trazables y la restauración de respaldo se prueba en staging.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="note">Los módulos se construyen en el orden del cronograma. Cada entrega semanal se revisa en staging antes de avanzar al siguiente bloque.</p>
+  </section>
+
+  <!-- ================= 03 ARQUITECTURA ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">03 · Arquitectura</div>
+      <h2>Arquitectura de la solución</h2>
+    </div>
+
+    <p class="lead">Una aplicación Next.js en Railway, con Supabase como servicio administrado de datos, archivos y autenticación. Los actores no crean cuenta: acceden con un enlace personal. El personal de Raíz y Forma se autentica en el panel.</p>
+
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 720 344" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de arquitectura: actores, Next.js en Railway, Supabase y paquete de investigación">
+        <defs>
+          <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#b3bac4"></path>
+          </marker>
+        </defs>
+
+        <!-- Actores -->
+        <rect x="1" y="66" width="168" height="152" rx="8" fill="#f4f5f7" stroke="#e0e4e9"></rect>
+        <rect x="1" y="66" width="168" height="4" rx="2" fill="#fd5444"></rect>
+        <text x="18" y="94" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#16181c">Actores</text>
+        <text x="18" y="121" font-family="Inter, sans-serif" font-size="11.5" fill="#4b515a">Arrendador</text>
+        <text x="18" y="141" font-family="Inter, sans-serif" font-size="11.5" fill="#4b515a">Inquilino PF / PM</text>
+        <text x="18" y="161" font-family="Inter, sans-serif" font-size="11.5" fill="#4b515a">Fiador</text>
+        <text x="18" y="194" font-family="Inter, sans-serif" font-size="9.5" fill="#6b7280">Acceso con enlace personal</text>
+
+        <!-- Next.js -->
+        <rect x="216" y="34" width="228" height="196" rx="8" fill="#ffffff" stroke="#dfe3e8"></rect>
+        <rect x="216" y="34" width="228" height="4" rx="2" fill="#fd5444"></rect>
+        <text x="234" y="64" font-family="Inter, sans-serif" font-size="15" font-weight="600" fill="#16181c">Next.js · Railway</text>
+        <text x="234" y="83" font-family="Inter, sans-serif" font-size="10" fill="#6b7280">Portal de captura + panel admin</text>
+        <circle cx="238" cy="107" r="2.2" fill="#fd5444"></circle>
+        <text x="247" y="111" font-family="Inter, sans-serif" font-size="10.5" fill="#3c424b">Server Actions y validación</text>
+        <circle cx="238" cy="129" r="2.2" fill="#fd5444"></circle>
+        <text x="247" y="133" font-family="Inter, sans-serif" font-size="10.5" fill="#3c424b">Gestión de documentos</text>
+        <circle cx="238" cy="151" r="2.2" fill="#fd5444"></circle>
+        <text x="247" y="155" font-family="Inter, sans-serif" font-size="10.5" fill="#3c424b">Estatus e historial</text>
+        <circle cx="238" cy="173" r="2.2" fill="#fd5444"></circle>
+        <text x="247" y="177" font-family="Inter, sans-serif" font-size="10.5" fill="#3c424b">Auditoría</text>
+        <circle cx="238" cy="195" r="2.2" fill="#fd5444"></circle>
+        <text x="247" y="199" font-family="Inter, sans-serif" font-size="10.5" fill="#3c424b">Generación de paquete</text>
+
+        <!-- Supabase -->
+        <rect x="504" y="34" width="216" height="196" rx="8" fill="#ffffff" stroke="#dfe3e8"></rect>
+        <rect x="504" y="34" width="216" height="4" rx="2" fill="#16181c"></rect>
+        <text x="522" y="64" font-family="Inter, sans-serif" font-size="15" font-weight="600" fill="#16181c">Supabase</text>
+        <text x="522" y="83" font-family="Inter, sans-serif" font-size="10" fill="#6b7280">Servicios administrados</text>
+        <circle cx="526" cy="107" r="2.2" fill="#16181c"></circle>
+        <text x="535" y="111" font-family="Inter, sans-serif" font-size="10.5" fill="#3c424b">Postgres + RLS</text>
+        <circle cx="526" cy="129" r="2.2" fill="#16181c"></circle>
+        <text x="535" y="133" font-family="Inter, sans-serif" font-size="10.5" fill="#3c424b">Storage privado</text>
+        <circle cx="526" cy="151" r="2.2" fill="#16181c"></circle>
+        <text x="535" y="155" font-family="Inter, sans-serif" font-size="10.5" fill="#3c424b">Auth (solo admin)</text>
+        <circle cx="526" cy="173" r="2.2" fill="#16181c"></circle>
+        <text x="535" y="177" font-family="Inter, sans-serif" font-size="10.5" fill="#3c424b">Backups diarios</text>
+        <circle cx="526" cy="195" r="2.2" fill="#16181c"></circle>
+        <text x="535" y="199" font-family="Inter, sans-serif" font-size="10.5" fill="#3c424b">Logs y métricas</text>
+
+        <!-- Flechas -->
+        <line x1="169" y1="150" x2="214" y2="150" stroke="#b3bac4" stroke-width="1.4" marker-end="url(#flecha)"></line>
+        <text x="174" y="141" font-family="Inter, sans-serif" font-size="8.6" fill="#6b7280">enlaces</text>
+
+        <line x1="444" y1="150" x2="502" y2="150" stroke="#b3bac4" stroke-width="1.4" marker-end="url(#flecha)" marker-start="url(#flecha)"></line>
+        <text x="456" y="141" font-family="Inter, sans-serif" font-size="8.6" fill="#6b7280">SDK</text>
+
+        <line x1="330" y1="230" x2="330" y2="268" stroke="#b3bac4" stroke-width="1.4" marker-end="url(#flecha)"></line>
+        <text x="338" y="253" font-family="Inter, sans-serif" font-size="8.6" fill="#6b7280">descarga</text>
+
+        <line x1="444" y1="294" x2="502" y2="294" stroke="#b3bac4" stroke-width="1.4" marker-end="url(#flecha)"></line>
+        <text x="449" y="287" font-family="Inter, sans-serif" font-size="8.6" fill="#6b7280">entrega</text>
+
+        <!-- Paquete -->
+        <rect x="216" y="270" width="228" height="48" rx="7" fill="#f4f5f7" stroke="#dfe3e8"></rect>
+        <text x="234" y="291" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#16181c">Paquete de investigación</text>
+        <text x="234" y="307" font-family="Inter, sans-serif" font-size="9.8" fill="#6b7280">ZIP + ficha de datos en PDF</text>
+
+        <!-- Proveedor -->
+        <rect x="504" y="270" width="216" height="48" rx="7" fill="#ffffff" stroke="#dfe3e8"></rect>
+        <text x="522" y="291" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#16181c">Proveedor de investigación</text>
+        <text x="522" y="307" font-family="Inter, sans-serif" font-size="9.8" fill="#6b7280">Servicio externo actual</text>
+      </svg>
+    </div>
+
+    <p class="note" style="margin-top:-1mm">Los actores acceden con enlaces tokenizados; la aplicación se comunica con Supabase mediante su SDK y URLs firmadas; el paquete se descarga desde el panel y se entrega manualmente al proveedor.</p>
+
+    <h3>Componentes</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:19%">Pieza</th>
+            <th style="width:26%">Servicio</th>
+            <th>Responsabilidad</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Aplicación</strong></td><td>Next.js en Railway</td><td>Portal de captura y panel administrativo en una sola app.</td></tr>
+          <tr><td><strong>Datos</strong></td><td>Supabase Postgres</td><td>Expedientes, actores, documentos, estatus y auditoría, con RLS.</td></tr>
+          <tr><td><strong>Archivos</strong></td><td>Supabase Storage</td><td>Bucket privado; acceso solo mediante URLs firmadas.</td></tr>
+          <tr><td><strong>Auth admin</strong></td><td>Supabase Auth</td><td>Acceso del personal de Raíz y Forma; sin registro público.</td></tr>
+          <tr><td><strong>Enlaces</strong></td><td>Token propio</td><td>Acceso de actores sin cuenta, con vencimiento y revocación.</td></tr>
+          <tr><td><strong>Paquete</strong></td><td>Servidor Next.js</td><td>ZIP con originales y ficha PDF; descarga auditada.</td></tr>
+          <tr><td><strong>DNS</strong></td><td>GoDaddy</td><td>Subdominio del portal apuntando a Railway.</td></tr>
+          <tr><td><strong>Observabilidad</strong></td><td>Logs Railway / Supabase</td><td>Diagnóstico de errores, accesos y rendimiento.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="note">Los actores nunca se conectan directamente a la base de datos. Toda lectura o escritura pasa por la aplicación y sus reglas de acceso.</p>
+  </section>
+
+  <!-- ================= 04 DATOS ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">04 · Datos</div>
+      <h2>Modelo de datos y flujos</h2>
+    </div>
+
+    <p class="lead">Un modelo relacional simple, con el expediente como centro. Los datos de cada actor se guardan en un campo estructurado y los documentos se referencian por su ubicación privada, nunca por URL pública.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:21%">Entidad</th>
+            <th>Contenido principal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>profiles</strong></td><td>Personal de Raíz y Forma: usuario de Auth, rol, estado y fechas.</td></tr>
+          <tr><td><strong>expedientes</strong></td><td>Folio, tipo de inmueble, estatus actual, notas generales y fechas.</td></tr>
+          <tr><td><strong>actores</strong></td><td>Expediente, tipo de actor (arrendador, inquilino PF/PM, fiador), nombre, contacto y datos estructurados.</td></tr>
+          <tr><td><strong>documentos</strong></td><td>Actor, tipo de documento, ruta privada, MIME, tamaño, hash y estado de revisión.</td></tr>
+          <tr><td><strong>enlaces_captura</strong></td><td>Actor, hash del token, vencimiento, revocación y último uso.</td></tr>
+          <tr><td><strong>historial_estatus</strong></td><td>Expediente, estatus, nota, usuario y fecha de cada cambio.</td></tr>
+          <tr><td><strong>auditoria</strong></td><td>Acción, entidad afectada, usuario o actor, IP, user agent y fecha.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Flujo técnico de una captura</h3>
+    <ol>
+      <li>Raíz y Forma crea el expediente y sus actores. El sistema genera un token aleatorio y guarda únicamente su hash.</li>
+      <li>El actor abre el enlace. El servidor valida vigencia y revocación, y carga el formulario que corresponde a su perfil.</li>
+      <li>El envío se valida con Zod en el servidor antes de guardar. Los datos del actor se actualizan y el checklist se recalcula.</li>
+      <li>Para cada archivo, el servidor emite una URL firmada de subida. La aplicación registra MIME, tamaño y hash al terminar.</li>
+      <li>El personal consulta el expediente en el panel y obtiene URLs firmadas de corta duración para ver o descargar documentos.</li>
+      <li>Al generar el paquete, el servidor arma el ZIP en streaming, agrega la ficha PDF y registra la descarga en auditoría.</li>
+    </ol>
+
+    <div class="callout dark">
+      <p><strong>Reglas técnicas que no se negocian:</strong> RLS activo en todas las tablas, service role solo en servidor, ningún documento público, tokens guardados como hash y toda acción sensible registrada en auditoría.</p>
+    </div>
+  </section>
+
+  <!-- ================= 05 STACK ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">05 · Stack</div>
+      <h2>Stack tecnológico</h2>
+    </div>
+
+    <p class="lead">Se prioriza un stack manejado y con pocas piezas móviles: una aplicación Next.js, servicios administrados de Supabase y despliegue continuo en Railway.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:19%">Capa</th>
+            <th style="width:31%">Tecnología</th>
+            <th>Uso en el proyecto</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Aplicación</strong></td><td>Next.js (App Router) + React + TypeScript</td><td>Portal y panel en una sola base de código.</td></tr>
+          <tr><td><strong>Interfaz</strong></td><td>Tailwind CSS + shadcn/ui</td><td>Componentes accesibles, consistentes y responsive.</td></tr>
+          <tr><td><strong>Formularios</strong></td><td>React Hook Form + Zod</td><td>Validación compartida entre cliente y servidor.</td></tr>
+          <tr><td><strong>Base de datos</strong></td><td>Supabase Postgres</td><td>Modelo relacional con RLS y consultas del panel.</td></tr>
+          <tr><td><strong>Archivos</strong></td><td>Supabase Storage</td><td>Bucket privado y URLs firmadas de subida/descarga.</td></tr>
+          <tr><td><strong>Autenticación</strong></td><td>Supabase Auth</td><td>Acceso del personal de Raíz y Forma.</td></tr>
+          <tr><td><strong>Hosting</strong></td><td>Railway</td><td>App, staging y producción con deploy continuo.</td></tr>
+          <tr><td><strong>CI/CD</strong></td><td>GitHub + Railway</td><td>Pull request a staging; main a producción.</td></tr>
+          <tr><td><strong>Migraciones</strong></td><td>Supabase CLI</td><td>Versionado del esquema y cambios controlados.</td></tr>
+          <tr><td><strong>Pruebas</strong></td><td>Vitest + Playwright</td><td>Unitarias de reglas y E2E de los flujos críticos.</td></tr>
+          <tr><td><strong>Paquete</strong></td><td>archiver + pdf-lib</td><td>ZIP y ficha PDF generados en el servidor.</td></tr>
+          <tr><td><strong>Correo</strong></td><td>Servicio transaccional por definir</td><td>Envío automático del enlace; WhatsApp se comparte manualmente.</td></tr>
+        </tbody>
+      </table>
+      <p class="table-caption">Se usarán las versiones estables vigentes al día del kickoff y se congelarán en la semana 1.</p>
+    </div>
+
+    <div class="twocol">
+      <div class="card">
+        <h4>Por qué este stack</h4>
+        <ul style="margin-bottom:0">
+          <li>Una sola app reduce despliegues y puntos de falla.</li>
+          <li>Supabase evita administrar base de datos y almacenamiento por separado.</li>
+          <li>Railway mantiene staging y producción con el mismo flujo de GitHub.</li>
+          <li>Next.js cubre portal, panel y generación de paquetes en el mismo runtime.</li>
+        </ul>
+      </div>
+      <div class="card white">
+        <h4>Lo que se evita en F1</h4>
+        <ul style="margin-bottom:0">
+          <li>Automatización de WhatsApp Business y sus plantillas.</li>
+          <li>Cola de trabajos o workers dedicados.</li>
+          <li>Microservicios o múltiples repositorios.</li>
+          <li>Integraciones con firma electrónica o investigación.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 06 SEGURIDAD ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">06 · Seguridad</div>
+      <h2>Controles y privacidad</h2>
+    </div>
+
+    <p class="lead">La seguridad se resuelve en el diseño del acceso, el almacenamiento y la auditoría. Estos son los controles mínimos que debe cumplir la Fase&nbsp;1 antes de salir a producción.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:23%">Control</th>
+            <th>Implementación</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Enlaces de actores</strong></td><td>Token aleatorio de 256 bits; se guarda su hash SHA-256; vencimiento inicial de 14 días; revocación y regeneración desde el panel.</td></tr>
+          <tr><td><strong>RLS</strong></td><td>Políticas restrictivas en todas las tablas. El service role solo se usa en el servidor; el cliente nunca accede directo a la base.</td></tr>
+          <tr><td><strong>Acceso admin</strong></td><td>Supabase Auth con correo y contraseña; usuarios invitados, sin registro público. MFA TOTP disponible como opción.</td></tr>
+          <tr><td><strong>Subida de archivos</strong></td><td>Tipos permitidos: PDF, JPG, PNG y WEBP. Límite inicial de 20 MB por archivo, configurable. Bucket privado y URL firmada de subida.</td></tr>
+          <tr><td><strong>Descargas</strong></td><td>URLs firmadas de 60 segundos y solo para personal autenticado. Cada descarga queda registrada.</td></tr>
+          <tr><td><strong>Rate limiting</strong></td><td>Límite por IP y por enlace en endpoints públicos de captura y subida para evitar abuso.</td></tr>
+          <tr><td><strong>Auditoría</strong></td><td>Altas, envíos de formulario, consultas, descargas, cambios de estatus y accesos al panel.</td></tr>
+          <tr><td><strong>Respaldos</strong></td><td>Respaldos diarios de Supabase Pro con 7 días de retención. Prueba de restauración en staging durante la semana 3.</td></tr>
+          <tr><td><strong>Secretos</strong></td><td>Variables de entorno en Railway. Nunca se guardan claves en el repositorio ni en el navegador.</td></tr>
+          <tr><td><strong>Privacidad</strong></td><td>Aviso de privacidad visible en los puntos de captura. Retención definida con Raíz y Forma. Borrado controlado desde el panel.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <p><strong>Límites conocidos de F1.</strong> No se incluye escaneo de malware ni WAF dedicado; se mitiga con validación de tipo/tamaño, bucket privado, rate limiting y URLs firmadas. PITR (recuperación a un punto en el tiempo) queda fuera y es un add-on opcional de Supabase.</p>
+    </div>
+
+    <p class="note">Antes de producción se ejecuta una revisión de seguridad contra esta lista y se valida que ninguna tabla o archivo quede expuesto sin política.</p>
+  </section>
+
+  <!-- ================= 07 CRONOGRAMA ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">07 · Cronograma</div>
+      <h2>Tres semanas, cuatro hitos</h2>
+    </div>
+
+    <p class="lead">Cada semana termina con algo demostrable en staging. El calendario asume la Fase&nbsp;1 como bloque de desarrollo y la Fase&nbsp;2 se planifica por separado.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:10%">Semana</th>
+            <th style="width:38%">Foco de trabajo</th>
+            <th style="width:33%">Entregable</th>
+            <th style="width:19%">Hito</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="week-cell"><span>S1</span></td>
+            <td>Kickoff, accesos, repositorio, Railway y Supabase de staging, esquema inicial, autenticación, shell del panel, expedientes, actores, enlaces tokenizados, formulario del arrendador y listado administrativo.</td>
+            <td>Staging operativo y flujo del arrendador de punta a punta.</td>
+            <td><strong>Inicio · 25%</strong></td>
+          </tr>
+          <tr>
+            <td class="week-cell"><span>S2</span></td>
+            <td>Formularios de inquilino persona física, persona moral y fiador. Carga de documentos con URLs firmadas, visor, estatus, notas, historial, auditoría y correo automático.</td>
+            <td>Captura multi-actor y revisión interna completas.</td>
+            <td><strong>Captura · 50%</strong></td>
+          </tr>
+          <tr>
+            <td class="week-cell"><span>S3</span></td>
+            <td>Paquete ZIP + ficha PDF, auditoría de descargas, rate limiting, hardening, pruebas, UAT, despliegue a producción, dominio, capacitación y entrega.</td>
+            <td>Fase&nbsp;1 en producción.</td>
+            <td><strong>Paquete · 75%<br>Entrega · 100%</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="payment-strip">
+      <div class="payment-step">
+        <div class="pct">25%</div>
+        <div class="when">Inicio · S1</div>
+      </div>
+      <div class="payment-step">
+        <div class="pct">25%</div>
+        <div class="when">Captura · S2</div>
+      </div>
+      <div class="payment-step">
+        <div class="pct">25%</div>
+        <div class="when">Paquete · S3</div>
+      </div>
+      <div class="payment-step">
+        <div class="pct">25%</div>
+        <div class="when">Entrega · S3</div>
+      </div>
+    </div>
+
+    <h3>Dependencias del cliente por semana</h3>
+    <ul>
+      <li><strong>S1:</strong> NDA y contrato firmados; accesos a GitHub, Railway, Supabase y GoDaddy; confirmación de acceso, estatus y checklist.</li>
+      <li><strong>S2:</strong> validación del formulario del arrendador y de los formularios PF/PM/fiador; flujo de revisión y estatus; texto del aviso de privacidad.</li>
+      <li><strong>S3:</strong> formato del paquete, disponibilidad para UAT y aceptación formal.</li>
+    </ul>
+
+    <p class="note">Cadencia: demostración semanal en staging, retroalimentación consolidada por semana y control de cambios para cualquier función nueva.</p>
+  </section>
+
+  <!-- ================= 08 ENTORNOS ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">08 · Operación</div>
+      <h2>Entornos, despliegue y mantenimiento</h2>
+    </div>
+
+      <p class="lead">Desde la semana 1 existen dos entornos separados. Producción no se toca hasta la semana 3 y los datos reales nunca se usan en staging.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:16%">Entorno</th>
+            <th style="width:29%">Infraestructura</th>
+            <th style="width:24%">Datos</th>
+            <th>Uso</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Local</strong></td><td>Next.js en desarrollo + Supabase CLI</td><td>Datos de prueba</td><td>Desarrollo diario.</td></tr>
+          <tr><td><strong>Staging</strong></td><td>Railway + Supabase Free</td><td>Datos ficticios</td><td>Demos semanales y UAT.</td></tr>
+          <tr><td><strong>Producción</strong></td><td>Railway + Supabase Pro</td><td>Datos reales</td><td>Operación de Raíz y Forma.</td></tr>
+        </tbody>
+      </table>
+      <p class="table-caption">El proyecto de Supabase Free se pausa tras una semana sin actividad; durante el desarrollo se mantiene activo con uso regular.</p>
+    </div>
+
+    <h3>Flujo de despliegue</h3>
+    <ul>
+      <li>Rama de trabajo → pull request → despliegue automático a staging en Railway.</li>
+      <li>Revisión y aprobación → merge a <span class="mono">main</span> → despliegue a producción.</li>
+      <li>Migraciones de base de datos versionadas con Supabase CLI; se aplican primero en staging.</li>
+      <li>Rollback por redeploy de la versión anterior en Railway; los cambios de base se revierten con una migración inversa.</li>
+    </ul>
+
+    <h3>Dominio, respaldos y monitoreo</h3>
+    <ul>
+      <li><strong>Dominio sugerido:</strong> <span class="mono">portal.raizyforma.com</span> con CNAME a Railway. El DNS actual está en GoDaddy y lo administra Raíz y Forma.</li>
+      <li><strong>SSL:</strong> certificado automático de Railway.</li>
+      <li><strong>Respaldos:</strong> Supabase Pro con retención de 7 días; prueba de restauración en staging en S3.</li>
+      <li><strong>Salud del servicio:</strong> endpoint <span class="mono">/api/health</span> y revisión de logs de Railway y Supabase.</li>
+      <li><strong>Incidentes:</strong> revisar logs, redeploy de la última versión estable y, si aplica, restaurar respaldo.</li>
+    </ul>
+
+    <h3>Mantenimiento incluido</h3>
+    <ul>
+      <li>Monitoreo del servicio y revisión de respaldos.</li>
+      <li>Actualizaciones de dependencias y parches de seguridad.</li>
+      <li>Corrección de errores menores y soporte por el canal acordado.</li>
+      <li>Funciones nuevas o cambios de alcance se cotizan por separado.</li>
+    </ul>
+
+    <p class="note">El plazo y las condiciones del mantenimiento se rigen por el contrato firmado con Raíz y Forma.</p>
+  </section>
+
+  <!-- ================= 09 COSTOS ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">09 · Costos</div>
+      <h2>Infraestructura mensual</h2>
+    </div>
+
+    <p class="lead">Los costos de infraestructura son independientes del desarrollo. Se proponen dos escenarios: el mínimo para validar y el recomendado para operar en producción.</p>
+
+    <div class="cost-grid">
+      <div class="cost-card">
+        <div class="cost-label">Mínimo de validación</div>
+        <div class="cost-value">$0–5 USD</div>
+        <div class="cost-note">Railway Free + Supabase Free. La app duerme sin tráfico y la base se pausa tras una semana de inactividad. Sirve para pruebas, no para operación.</div>
+      </div>
+      <div class="cost-card highlight">
+        <div class="cost-label">Recomendado</div>
+        <div class="cost-value">$30–45 USD</div>
+        <div class="cost-note">Railway Hobby + Supabase Pro en producción + Supabase Free en staging. Incluye respaldos diarios y servicio siempre activo.</div>
+      </div>
+      <div class="cost-card">
+        <div class="cost-label">Consumo variable</div>
+        <div class="cost-value">Según uso</div>
+        <div class="cost-note">Railway cobra CPU, memoria y egreso por segundo. Supabase cobra almacenamiento y recursos por encima de lo incluido.</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:20%">Servicio</th>
+            <th style="width:22%">Plan</th>
+            <th style="width:20%">Costo</th>
+            <th>Incluye / uso previsto</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Railway</strong></td>
+            <td>Hobby</td>
+            <td>$5 USD/mes</td>
+            <td>Incluye $5 de consumo. La app Next.js corre siempre activa.</td>
+          </tr>
+          <tr>
+            <td><strong>Railway</strong></td>
+            <td>Pro (opcional)</td>
+            <td>$20 USD/mes</td>
+            <td>Incluye $20 de consumo; útil si el equipo necesita más límites o historial de logs.</td>
+          </tr>
+          <tr>
+            <td><strong>Supabase</strong></td>
+            <td>Free</td>
+            <td>$0</td>
+            <td>Staging: 2 proyectos, 500 MB de base y 1 GB de archivos. Se pausa por inactividad.</td>
+          </tr>
+          <tr>
+            <td><strong>Supabase</strong></td>
+            <td>Pro</td>
+            <td>$25 USD/mes</td>
+            <td>Producción: 8 GB de base, 100 GB de archivos, 250 GB de egreso y respaldos diarios por 7 días.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout dark">
+      <p><strong>Decisión de facturación.</strong> Está por definir si el costo de infraestructura se absorbe dentro del mantenimiento mensual o se factura por separado al cliente. Las cifras de esta página son el costo directo de Railway y Supabase, sin margen.</p>
+    </div>
+
+    <p class="note">Precios consultados en railway.com/pricing y supabase.com/pricing el 7 de diciembre de 2026. Están en USD y pueden cambiar. El dominio raizyforma.com ya es propiedad de Raíz y Forma y no genera un costo nuevo. No se incluyen PITR ($100/mes), dominio personalizado de Supabase ($10/mes) ni herramientas de monitoreo adicionales. El proveedor de correo transaccional está por definir y su costo se suma aparte.</p>
+  </section>
+
+  <!-- ================= 10 CALIDAD ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">10 · Calidad</div>
+      <h2>Pruebas y aceptación</h2>
+    </div>
+
+    <p class="lead">La Fase&nbsp;1 se considera terminada cuando los flujos críticos funcionan en staging con datos ficticios, pasan las pruebas y Raíz y Forma valida la operación. Los ajustes de UAT se atienden en S3; los cambios de alcance se cotizan aparte.</p>
+
+    <div class="twocol">
+      <div class="card">
+        <h4>Qué se prueba</h4>
+        <ul style="margin-bottom:0">
+          <li><strong>Unitarias (Vitest):</strong> esquemas Zod, lógica de tokens, vencimientos y transiciones de estatus.</li>
+          <li><strong>E2E (Playwright):</strong> captura de un actor, revisión del panel y descarga del paquete.</li>
+          <li><strong>Seguridad:</strong> RLS, URLs firmadas, rate limiting y accesos no autorizados.</li>
+          <li><strong>UAT:</strong> guion con Raíz y Forma sobre casos reales ficticios.</li>
+          <li><strong>Compatibilidad:</strong> Chrome, Edge y Safari vigentes; móviles iOS y Android.</li>
+        </ul>
+      </div>
+      <div class="card white">
+        <h4>Criterios de aceptación</h4>
+        <ul style="margin-bottom:0">
+          <li>Los cuatro perfiles completan su captura.</li>
+          <li>El panel muestra expediente, documentos y estatus.</li>
+          <li>El paquete se descarga completo y con auditoría.</li>
+          <li>No quedan documentos ni tablas expuestas públicamente.</li>
+          <li>La operación funciona en celular y escritorio.</li>
+          <li>No hay errores bloqueantes abiertos al cierre.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Definición de terminado por módulo</h3>
+    <ul>
+      <li>Funcionalidad desplegada en staging y validada por el equipo.</li>
+      <li>Validaciones de servidor y mensajes de error claros.</li>
+      <li>Acciones sensibles registradas en auditoría.</li>
+      <li>Diseño responsive revisado en móvil y escritorio.</li>
+      <li>Sin secretos en el repositorio ni datos reales en staging.</li>
+      <li>Documentación mínima de operación y variables de entorno.</li>
+    </ul>
+
+    <h3>Pruebas por semana</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:12%">Semana</th>
+            <th>Prueba principal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="week-cell"><span>S1</span></td><td>Smoke test de staging, login, conexión con Supabase, flujo E2E del arrendador y generación del enlace.</td></tr>
+          <tr><td class="week-cell"><span>S2</span></td><td>Validaciones de inquilino PF/PM y fiador; subida, permisos y descarga de documentos; revisión y estatus.</td></tr>
+          <tr><td class="week-cell"><span>S3</span></td><td>Paquete de investigación, rate limiting, revisión de seguridad, UAT y regresión de los flujos críticos.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+
+  </section>
+
+  <!-- ================= 11 RIESGOS ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">11 · Riesgos</div>
+      <h2>Riesgos y mitigación</h2>
+    </div>
+
+    <p class="lead">Los riesgos están identificados desde ahora para que no se conviertan en retrasos de última semana. La semana 3 incluye el cierre y la UAT; cualquier extra mueve la fecha.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:30%">Riesgo</th>
+            <th style="width:13%">Impacto</th>
+            <th>Mitigación</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Decisión de acceso (enlace vs. cuenta) se retrasa</strong></td>
+            <td>Medio</td>
+            <td>Se construye sobre enlaces tokenizados; se decide en S1. Si el cliente elige cuentas, se evalúa el impacto antes de S2.</td>
+          </tr>
+          <tr>
+            <td><strong>Checklist y estatus no cerrados</strong></td>
+            <td>Medio</td>
+            <td>Se congelan en S1. La estructura se parametriza para no rehacer pantallas si cambia un nombre o el orden.</td>
+          </tr>
+          <tr>
+            <td><strong>Aviso de privacidad o textos legales tardíos</strong></td>
+            <td>Medio</td>
+            <td>Se integra una plantilla y el texto final se carga en S2. Raíz y Forma es responsable del contenido legal.</td>
+          </tr>
+          <tr>
+            <td><strong>Archivos grandes o redes lentas</strong></td>
+            <td>Bajo</td>
+            <td>Límite inicial de 20 MB por archivo, validación de tipo, mensajes de error y reintentos.</td>
+          </tr>
+          <tr>
+            <td><strong>Poca disponibilidad para UAT</strong></td>
+            <td>Alto</td>
+            <td>Se agenda la UAT de S3 desde el kickoff y se entrega un guion con casos concretos.</td>
+          </tr>
+          <tr>
+            <td><strong>Cambios de alcance (F2, rediseño web)</strong></td>
+            <td>Alto</td>
+            <td>Control de cambios: toda función nueva se cotiza y se agenda aparte para no mover la entrega.</td>
+          </tr>
+          <tr>
+            <td><strong>Staging Free se pausa por inactividad</strong></td>
+            <td>Bajo</td>
+            <td>Uso regular durante el desarrollo; si estorba, se sube a Pro temporalmente.</td>
+          </tr>
+          <tr>
+            <td><strong>Precios de infraestructura cambian</strong></td>
+            <td>Bajo</td>
+            <td>Los costos son estimados con precios vigentes al 7 de diciembre de 2026; se confirman al contratar.</td>
+          </tr>
+          <tr>
+            <td><strong>Accesos del cliente llegan tarde</strong></td>
+            <td>Medio</td>
+            <td>Checklist de kickoff: GitHub, Railway, Supabase y DNS. Sin accesos no arranca S1.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="note">Cualquier riesgo que cambie el alcance o el calendario se registra y se comunica por escrito antes de ejecutar el cambio.</p>
+  </section>
+
+  <!-- ================= 12 EQUIPO ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">12 · Equipo y arranque</div>
+      <h2>Equipo y próximos pasos</h2>
+    </div>
+
+    <p class="lead">El equipo se mantiene pequeño y con un solo responsable de proyecto para el cliente. La documentación y el traspaso se trabajan desde la semana 1, no al final.</p>
+
+    <h3>Equipo</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:27%">Persona</th>
+            <th style="width:30%">Rol</th>
+            <th>Responsabilidad en el proyecto</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Xavier Portas</strong></td><td>Líder de proyecto</td><td>Contacto directo con Raíz y Forma, seguimiento del calendario y validación de entregas.</td></tr>
+          <tr><td><strong>Eduardo González</strong></td><td>Desarrollo full stack</td><td>Implementación del portal, panel, integración con Supabase y pruebas.</td></tr>
+          <tr><td><strong>Jorge Gómez</strong></td><td>Comercial y contrato</td><td>Propuesta, contrato, pagos y coordinación administrativa.</td></tr>
+          <tr><td><strong>Diseño / QA</strong></td><td>Por asignar</td><td>Apoyo de interfaz y pruebas según la carga de la semana.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Checklist de kickoff</h3>
+    <ul>
+      <li>NDA y contrato firmados de forma digital.</li>
+      <li>Accesos a GitHub, Railway, Supabase y DNS de GoDaddy.</li>
+      <li>Decisiones cerradas: acceso de actores, catálogo de estatus, checklist de documentos, formato del paquete y aviso de privacidad.</li>
+      <li>Responsable de Raíz y Forma para validar avances y UAT.</li>
+      <li>Proyectos de infraestructura creados y variables de entorno definidas.</li>
+      <li>Primera demo en staging al cierre de S1.</li>
+    </ul>
+
+    <div class="final-box">
+      <h3>Aprobación interna</h3>
+      <p>Este plan resume alcance, arquitectura y calendario de la Fase&nbsp;1. Cualquier cambio se gestiona por control de cambios.</p>
+      <div class="twocol" style="margin-top:4mm">
+        <div>
+          <div style="border-bottom:1px solid #9aa1ab; height:10mm"></div>
+          <div style="font-size:8.6pt; font-weight:600; margin-top:2mm">Jorge Gómez</div>
+          <div style="font-size:8pt; color:#6b7280">Webi · Autor</div>
+        </div>
+        <div>
+          <div style="border-bottom:1px solid #9aa1ab; height:10mm"></div>
+          <div style="font-size:8.6pt; font-weight:600; margin-top:2mm">Xavier Portas</div>
+          <div style="font-size:8pt; color:#6b7280">Webi · Líder de proyecto</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="footer-note">Versión 1.1 · 11 de diciembre de 2026 · Documento interno de Webi. No distribuir al cliente.</p>
+  </section>
+
+</body>
+</html>

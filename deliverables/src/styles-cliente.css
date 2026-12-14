@@ -1,0 +1,385 @@
+/* ============================================================
+   Raíz y Forma — Reglas del negocio y requerimientos
+   Documento para cliente · A4 · Impresión
+   ============================================================ */
+
+:root {
+  --verde: #1c3d2f;
+  --verde-2: #2d5543;
+  --verde-suave: #edf2ee;
+  --ocre: #bb6b28;
+  --ocre-suave: #f8efe5;
+  --beige: #d99f5b;
+  --crema: #fbf8f2;
+  --tinta: #2b2b27;
+  --muted: #6e6b63;
+  --linea: #e6dfd2;
+  --blanco: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
+  font-size: 9.7pt;
+  line-height: 1.55;
+  color: var(--tinta);
+  background: #ffffff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--verde);
+  margin: 0;
+}
+
+h2 {
+  font-size: 25pt;
+  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 14.5pt;
+  font-weight: 600;
+  margin: 6.5mm 0 2.5mm;
+}
+
+h4 {
+  font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
+  font-size: 9.2pt;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--verde);
+  margin: 0 0 2mm;
+}
+
+p { margin: 0 0 3mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+li { margin-bottom: 1.4mm; }
+strong { font-weight: 600; }
+img { max-width: 100%; }
+
+/* ---------- Páginas ---------- */
+.page { break-before: page; }
+.section + .section { margin-top: 9mm; }
+
+.kicker {
+  font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
+  font-size: 7.6pt;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ocre);
+}
+
+.sec-head { margin-bottom: 5mm; }
+.sec-head .kicker { margin-bottom: 2.5mm; }
+
+.lead {
+  font-size: 11pt;
+  line-height: 1.5;
+  color: #494940;
+  margin-bottom: 4mm;
+}
+.lead strong { color: var(--verde); }
+
+.note { font-size: 8.3pt; color: var(--muted); }
+
+.rule {
+  height: 1px;
+  background: var(--linea);
+  margin: 5mm 0;
+  border: 0;
+}
+
+/* ---------- Portada ---------- */
+.cover {
+  min-height: 244mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cover-top { display: flex; justify-content: space-between; }
+
+.cover-center {
+  text-align: center;
+  padding: 6mm 0 0;
+}
+
+.logo-stacked {
+  width: 47mm;
+  margin: 0 auto 10mm;
+  display: block;
+}
+
+.cover h1 {
+  font-size: 39pt;
+  line-height: 1.03;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.cover-sub {
+  font-size: 12.5pt;
+  line-height: 1.5;
+  color: #555248;
+  max-width: 136mm;
+  margin: 5mm auto 0;
+}
+
+.cover-rule {
+  width: 26mm;
+  height: 1mm;
+  background: var(--ocre);
+  margin: 7mm auto;
+}
+
+.cover-note {
+  font-size: 8.6pt;
+  color: var(--muted);
+  max-width: 122mm;
+  margin: 8mm auto 0;
+}
+
+.cover-foot {
+  background: var(--verde);
+  color: #ffffff;
+  border-radius: 2mm;
+  padding: 6.5mm 8mm;
+  display: flex;
+  justify-content: space-between;
+  gap: 8mm;
+}
+
+.cover-foot .foot-label {
+  font-size: 7.2pt;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #c9d6cb;
+  margin-bottom: 1.2mm;
+}
+
+.cover-foot .foot-value {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 14.5pt;
+  line-height: 1.2;
+}
+
+/* ---------- Índice ---------- */
+.toc {
+  columns: 2;
+  column-gap: 12mm;
+  margin: 6mm 0 7mm;
+}
+
+.toc-item {
+  break-inside: avoid;
+  display: flex;
+  gap: 4mm;
+  align-items: baseline;
+  padding: 2.4mm 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.toc-num {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+  font-size: 12pt;
+  color: var(--ocre);
+  min-width: 7mm;
+}
+
+.toc-title { font-size: 9.4pt; }
+
+/* ---------- Tarjetas y bloques ---------- */
+.card {
+  background: var(--verde-suave);
+  border-radius: 2mm;
+  padding: 5mm 5.5mm;
+}
+
+.card.crema { background: var(--crema); }
+.card.ocre { background: var(--ocre-suave); }
+
+.card h4 { margin-bottom: 2.2mm; }
+.card p:last-child, .card ul:last-child { margin-bottom: 0; }
+
+.callout {
+  background: var(--ocre-suave);
+  border-left: 1.4mm solid var(--ocre);
+  border-radius: 0 2mm 2mm 0;
+  padding: 4mm 5mm;
+  margin: 5mm 0;
+}
+
+.callout.green {
+  background: var(--verde-suave);
+  border-left-color: var(--verde-2);
+}
+
+.callout p:last-child { margin-bottom: 0; }
+
+.twocol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5mm;
+}
+
+.threecol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4mm;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 7.2pt;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--ocre-suave);
+  color: var(--ocre);
+  border-radius: 8mm;
+  padding: 1mm 2.6mm;
+}
+
+.tag.green {
+  background: var(--verde-suave);
+  color: var(--verde);
+}
+
+/* ---------- Tablas ---------- */
+.table-wrap { margin: 4mm 0 5mm; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.9pt;
+  line-height: 1.45;
+}
+
+thead { display: table-header-group; }
+
+th {
+  background: var(--verde);
+  color: #ffffff;
+  text-align: left;
+  font-weight: 600;
+  padding: 2.6mm 3mm;
+  font-size: 8.7pt;
+}
+
+td {
+  padding: 2.5mm 3mm;
+  border-bottom: 1px solid var(--linea);
+  vertical-align: top;
+}
+
+tbody tr:nth-child(even) td { background: #faf7f1; }
+td strong { color: var(--verde); }
+
+table.compact { font-size: 8.2pt; }
+table.compact th { font-size: 8.2pt; padding: 2.2mm 2.6mm; }
+table.compact td { padding: 1.9mm 2.6mm; }
+
+.table-caption {
+  font-size: 8.2pt;
+  color: var(--muted);
+  margin-top: 2mm;
+}
+
+/* ---------- Flujo ---------- */
+.flow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.6mm;
+  counter-reset: paso;
+  margin: 4mm 0;
+}
+
+.flow-step {
+  position: relative;
+  border: 1px solid var(--linea);
+  border-radius: 2mm;
+  padding: 3.8mm 4.2mm 3.8mm 12.5mm;
+  break-inside: avoid;
+  min-height: 24mm;
+}
+
+.flow-step::before {
+  counter-increment: paso;
+  content: counter(paso);
+  position: absolute;
+  left: 4mm;
+  top: 4mm;
+  width: 6mm;
+  height: 6mm;
+  border-radius: 50%;
+  background: var(--verde);
+  color: #ffffff;
+  font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
+  font-size: 8pt;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flow-step h4 { margin-bottom: 1.6mm; font-size: 8.8pt; }
+.flow-step p { margin: 0; font-size: 8.8pt; color: #50504a; }
+
+/* ---------- Estatus ---------- */
+.status-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.4mm;
+  margin: 4mm 0 5mm;
+}
+
+.status-pill {
+  font-size: 8.2pt;
+  font-weight: 600;
+  border: 1px solid var(--linea);
+  background: #ffffff;
+  border-radius: 9mm;
+  padding: 1.8mm 3.2mm;
+}
+
+.status-pill span { color: var(--ocre); margin-right: 1.6mm; }
+
+/* ---------- Firma / aprobación ---------- */
+.approval {
+  border: 1px solid var(--linea);
+  border-radius: 2mm;
+  padding: 6mm 6mm 5mm;
+  margin-top: 6mm;
+}
+
+.sig-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8mm;
+  margin-top: 5mm;
+}
+
+.sig-line {
+  border-bottom: 1px solid #9b968b;
+  height: 13mm;
+}
+
+.sig-name { font-size: 8.8pt; font-weight: 600; margin-top: 2mm; }
+.sig-role { font-size: 8.2pt; color: var(--muted); }
+
+.small-list li { margin-bottom: 1mm; }

@@ -1,0 +1,479 @@
+/* ============================================================
+   Webi — Plan de desarrollo Fase 1 · Raíz y Forma
+   Documento interno · A4 · Impresión
+   ============================================================ */
+
+:root {
+  --negro: #16181c;
+  --carbon: #24272d;
+  --rojo: #fd5444;
+  --rojo-suave: #fff0ee;
+  --gris: #f4f5f7;
+  --gris-2: #e9ecf0;
+  --texto: #23262b;
+  --muted: #6b7280;
+  --linea: #dfe3e8;
+  --blanco: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  font-size: 9.6pt;
+  line-height: 1.52;
+  color: var(--texto);
+  background: #ffffff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  color: var(--negro);
+  margin: 0;
+}
+
+h2 {
+  font-size: 23pt;
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  font-size: 12.6pt;
+  font-weight: 600;
+  margin: 6mm 0 2.2mm;
+}
+
+h4 {
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  font-size: 7.8pt;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 2mm;
+}
+
+p { margin: 0 0 3mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+li { margin-bottom: 1.3mm; }
+strong { font-weight: 600; }
+
+.page { break-before: page; }
+.section + .section { margin-top: 8mm; }
+
+.kicker {
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  font-size: 7.2pt;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rojo);
+}
+
+.sec-head {
+  border-left: 1.2mm solid var(--rojo);
+  padding-left: 5mm;
+  margin-bottom: 5.5mm;
+}
+.sec-head .kicker { margin-bottom: 2.2mm; }
+
+.lead {
+  font-size: 10.6pt;
+  line-height: 1.5;
+  color: #4b515a;
+  margin-bottom: 4mm;
+}
+.lead strong { color: var(--negro); }
+
+.note { font-size: 8.2pt; color: var(--muted); }
+.mono { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 8.3pt; color: var(--carbon); }
+
+.rule {
+  height: 1px;
+  background: var(--linea);
+  margin: 5mm 0;
+  border: 0;
+}
+
+/* ---------- Portada ---------- */
+.cover { min-height: 244mm; }
+
+.cover-panel {
+  background: var(--negro);
+  color: #ffffff;
+  border-radius: 3mm;
+  padding: 13mm 13mm 11mm;
+  min-height: 238mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cover-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.cover-logo { width: 33mm; display: block; }
+
+.cover-badge {
+  font-size: 7pt;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffffff;
+  border: 0.4pt solid rgba(255, 255, 255, 0.28);
+  border-radius: 8mm;
+  padding: 1.6mm 3mm;
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+}
+
+.cover-badge::before {
+  content: '';
+  width: 2.2mm;
+  height: 2.2mm;
+  border-radius: 50%;
+  background: var(--rojo);
+  display: inline-block;
+}
+
+.cover-main { padding: 6mm 0; }
+
+.cover .kicker { color: #9ba3ae; }
+
+.cover h1 {
+  color: #ffffff;
+  font-size: 37pt;
+  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin: 4mm 0 0;
+}
+
+.cover h1 .accent { color: var(--rojo); }
+
+.cover-sub {
+  color: #c3c9d1;
+  font-size: 12.4pt;
+  line-height: 1.5;
+  max-width: 128mm;
+  margin: 5mm 0 0;
+}
+
+.cover-rule {
+  width: 24mm;
+  height: 1mm;
+  background: var(--rojo);
+  margin: 7mm 0 0;
+}
+
+.cover-meta {
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  padding-top: 5mm;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 0.8fr;
+  gap: 6mm;
+  font-size: 8.4pt;
+  color: #8f97a2;
+}
+
+.cover-meta .meta-label {
+  font-size: 6.8pt;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #7d8590;
+  margin-bottom: 1.2mm;
+}
+
+.cover-meta .meta-value { color: #ffffff; font-weight: 500; }
+
+.cover-footnote {
+  color: #7d8590;
+  font-size: 7.8pt;
+  margin-top: 5mm;
+}
+
+/* ---------- Resumen / KPI ---------- */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3mm;
+  margin: 4mm 0 5mm;
+}
+
+.kpi {
+  background: var(--gris);
+  border-radius: 2mm;
+  padding: 3.6mm 3.4mm;
+  border-top: 0.9mm solid var(--rojo);
+}
+
+.kpi .num {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 19pt;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--negro);
+  letter-spacing: -0.02em;
+}
+
+.kpi .label {
+  font-size: 7.2pt;
+  line-height: 1.35;
+  color: var(--muted);
+  margin-top: 1.6mm;
+}
+
+/* ---------- Tarjetas ---------- */
+.card {
+  background: var(--gris);
+  border-radius: 2mm;
+  padding: 4.6mm 5mm;
+}
+
+.card.white { background: #ffffff; border: 1px solid var(--linea); }
+.card.rojo { background: var(--rojo-suave); }
+.card h4 { margin-bottom: 2mm; }
+.card p:last-child, .card ul:last-child { margin-bottom: 0; }
+
+.callout {
+  background: var(--rojo-suave);
+  border-left: 1.2mm solid var(--rojo);
+  border-radius: 0 2mm 2mm 0;
+  padding: 3.8mm 4.6mm;
+  margin: 4.5mm 0;
+}
+
+.callout.dark {
+  background: var(--gris);
+  border-left-color: var(--negro);
+}
+
+.callout p:last-child { margin-bottom: 0; }
+
+.twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.threecol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+
+.tag {
+  display: inline-block;
+  font-size: 6.8pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--rojo-suave);
+  color: #c93c2f;
+  border-radius: 8mm;
+  padding: 1mm 2.4mm;
+}
+
+.tag.dark { background: var(--gris-2); color: var(--carbon); }
+
+/* ---------- Tablas ---------- */
+.table-wrap { margin: 3.5mm 0 4.5mm; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.6pt;
+  line-height: 1.42;
+}
+
+thead { display: table-header-group; }
+
+th {
+  background: var(--negro);
+  color: #ffffff;
+  text-align: left;
+  font-weight: 600;
+  padding: 2.4mm 2.8mm;
+  font-size: 8.3pt;
+}
+
+td {
+  padding: 2.3mm 2.8mm;
+  border-bottom: 1px solid var(--linea);
+  vertical-align: top;
+}
+
+tbody tr:nth-child(even) td { background: #fafbfc; }
+td strong { color: var(--negro); }
+
+.table-caption {
+  font-size: 8pt;
+  color: var(--muted);
+  margin-top: 2mm;
+}
+
+.week-cell {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-weight: 600;
+  color: var(--negro);
+  white-space: nowrap;
+}
+
+.week-cell span {
+  display: inline-block;
+  background: var(--rojo);
+  color: #ffffff;
+  border-radius: 1.4mm;
+  padding: 0.8mm 1.8mm;
+  font-size: 7.4pt;
+  margin-right: 1.6mm;
+}
+
+/* ---------- Diagrama ---------- */
+.diagram-wrap {
+  background: #ffffff;
+  border: 1px solid var(--linea);
+  border-radius: 2mm;
+  padding: 4mm;
+  margin: 3mm 0 4mm;
+}
+
+.diagram-wrap svg { width: 100%; height: auto; display: block; }
+
+/* ---------- Listas de decisión ---------- */
+.decision-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.4mm 5mm;
+  margin: 2mm 0 4mm;
+}
+
+.decision-item {
+  display: flex;
+  gap: 2.6mm;
+  align-items: flex-start;
+  font-size: 8.9pt;
+  border-bottom: 1px solid var(--linea);
+  padding-bottom: 1.8mm;
+}
+
+.decision-item::before {
+  content: '';
+  flex: 0 0 2mm;
+  height: 2mm;
+  border-radius: 50%;
+  background: var(--rojo);
+  margin-top: 1.5mm;
+}
+
+.decision-item.dark::before { background: var(--negro); }
+.decision-item.muted::before { background: #b6bdc7; }
+
+/* ---------- Pagos ---------- */
+.payment-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2.4mm;
+  margin: 3mm 0 4mm;
+}
+
+.payment-step {
+  border: 1px solid var(--linea);
+  border-radius: 2mm;
+  padding: 3mm 3.2mm;
+  position: relative;
+}
+
+.payment-step .pct {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 15pt;
+  font-weight: 600;
+  color: var(--negro);
+  line-height: 1;
+}
+
+.payment-step .when {
+  font-size: 7.4pt;
+  color: var(--muted);
+  margin-top: 1.2mm;
+}
+
+.payment-step::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0.8mm;
+  background: var(--rojo);
+  border-radius: 2mm 2mm 0 0;
+}
+
+/* ---------- Costos ---------- */
+.cost-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3mm;
+  margin: 3mm 0 4mm;
+}
+
+.cost-card {
+  border: 1px solid var(--linea);
+  border-radius: 2mm;
+  padding: 4mm 4.2mm;
+}
+
+.cost-card.highlight {
+  background: var(--negro);
+  color: #ffffff;
+  border-color: var(--negro);
+}
+
+.cost-card .cost-label {
+  font-size: 7pt;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cost-card.highlight .cost-label { color: #9ca4af; }
+
+.cost-card .cost-value {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 17pt;
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 1.6mm 0 1.4mm;
+}
+
+.cost-card.highlight .cost-value { color: #ffffff; }
+
+.cost-card .cost-note {
+  font-size: 7.8pt;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.cost-card.highlight .cost-note { color: #b8bfc8; }
+
+/* ---------- Aprobación / firma ---------- */
+.final-box {
+  border: 1px solid var(--linea);
+  border-radius: 2mm;
+  padding: 5mm 5.5mm;
+  margin-top: 5mm;
+}
+
+.final-box h3 { margin-top: 0; }
+
+.footer-note {
+  font-size: 8pt;
+  color: var(--muted);
+  margin-top: 5mm;
+}

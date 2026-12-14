@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="author" content="Webi — Jorge Gómez">
+  <meta name="description" content="Reglas del negocio y requerimientos no técnicos del portal de expedientes de Raíz y Forma. Fase 1 y visión de Fase 2.">
+  <title>Raíz y Forma — Reglas del negocio y requerimientos</title>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="styles-cliente.css">
+</head>
+<body>
+
+  <!-- ================= PORTADA ================= -->
+  <section class="cover">
+    <div class="cover-top">
+      <div class="kicker">Documento de trabajo · Versión 1.3</div>
+      <div class="kicker">Diciembre de 2026</div>
+    </div>
+
+    <div class="cover-center">
+      <img class="logo-stacked" src="assets/raiz-y-forma-logo-stacked.png" alt="Raíz y Forma">
+      <h1>Portal de expedientes digitales</h1>
+      <div class="cover-rule"></div>
+      <p class="cover-sub">Reglas del negocio y requerimientos no técnicos para la Fase&nbsp;1, con la visión de la Fase&nbsp;2.</p>
+      <p class="cover-note">Documento para revisión y aclaración de dudas. No sustituye la propuesta económica ni el contrato.</p>
+    </div>
+
+    <div class="cover-foot">
+      <div>
+        <div class="foot-label">Preparado para</div>
+        <div class="foot-value">Raíz y Forma</div>
+      </div>
+      <div>
+        <div class="foot-label">Preparado por</div>
+        <div class="foot-value">Webi · Jorge Gómez</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTENIDO ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">Guía de lectura</div>
+      <h2>Contenido</h2>
+    </div>
+
+    <p class="lead">Este documento traduce la operación actual de Raíz y Forma a reglas claras para el portal. Está pensado para revisarlo juntos, resolver dudas y dejar por escrito cómo debe funcionar el sistema antes y durante el desarrollo.</p>
+
+    <div class="toc">
+      <div class="toc-item"><div class="toc-num">01</div><div class="toc-title">Para qué sirve este documento</div></div>
+      <div class="toc-item"><div class="toc-num">02</div><div class="toc-title">El objetivo</div></div>
+      <div class="toc-item"><div class="toc-num">03</div><div class="toc-title">Actores y roles</div></div>
+      <div class="toc-item"><div class="toc-num">04</div><div class="toc-title">Flujo de la Fase 1</div></div>
+      <div class="toc-item"><div class="toc-num">05</div><div class="toc-title">Reglas del negocio</div></div>
+      <div class="toc-item"><div class="toc-num">06</div><div class="toc-title">Visión de la Fase 2</div></div>
+      <div class="toc-item"><div class="toc-num">07</div><div class="toc-title">Seguridad, privacidad y propiedad</div></div>
+      <div class="toc-item"><div class="toc-num">08</div><div class="toc-title">Responsabilidades y tiempos</div></div>
+      <div class="toc-item"><div class="toc-num">09</div><div class="toc-title">Alcance: lo que no incluye la Fase 1</div></div>
+      <div class="toc-item"><div class="toc-num">10</div><div class="toc-title">Puntos por confirmar</div></div>
+      <div class="toc-item"><div class="toc-num">11</div><div class="toc-title">Próximos pasos y aprobación</div></div>
+    </div>
+
+    <div class="callout">
+      <p><strong>Cómo leerlo.</strong> Las reglas se describen en lenguaje de operación, sin tecnicismos. Cuando una regla aparece como <span class="tag">Propuesta</span>, es una recomendación inicial de Webi que se confirma en la revisión. Las reglas ya acordadas con Raíz y Forma se marcan como <span class="tag green">Confirmado</span>. Los puntos que aún no se deciden se concentran en la sección&nbsp;10.</p>
+    </div>
+
+    <div class="twocol">
+      <div class="card">
+        <h4>Qué encontrará aquí</h4>
+        <ul class="small-list">
+          <li>Cómo se organiza un expediente y quién puede verlo.</li>
+          <li>Qué datos y documentos se solicitan a cada actor.</li>
+          <li>Cómo se revisa, se corrige y se entrega un expediente.</li>
+          <li>Qué compromisos de seguridad y responsabilidades existen.</li>
+          <li>Qué queda fuera de esta fase y qué falta decidir.</li>
+        </ul>
+      </div>
+      <div class="card crema">
+        <h4>Qué no encontrará aquí</h4>
+        <ul class="small-list">
+          <li>Precios, formas de pago o condiciones comerciales.</li>
+          <li>Detalles técnicos de servidores, bases de datos o código.</li>
+          <li>El texto legal definitivo del aviso de privacidad.</li>
+          <li>El contrato ni el acuerdo de confidencialidad.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 01 + 02 ================= -->
+  <section class="page">
+    <div class="section">
+      <div class="sec-head">
+        <div class="kicker">01 · Contexto</div>
+        <h2>Para qué sirve este documento</h2>
+      </div>
+
+      <p class="lead">Lo escribimos para revisar juntos cómo debe comportarse el portal antes de construirlo. Aquí no hay precios ni tecnicismos: describe las reglas de la operación y lo que necesita cada parte para que funcione.</p>
+
+      <p>Si alguna regla no coincide con la forma en que Raíz y Forma trabaja hoy, este es el momento de corregirla. Ajustar una regla en papel es rápido; ajustarla cuando el sistema ya está construido cuesta más tiempo y más dinero para todos.</p>
+
+      <p>El documento también deja claras las responsabilidades: qué aporta Raíz y Forma, qué aporta Webi y qué decisiones corresponden a cada parte. Así evitamos retrasos por información que llega tarde o por expectativas que no quedaron escritas.</p>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <div class="kicker">02 · Objetivo</div>
+        <h2>Qué buscamos con el proyecto</h2>
+      </div>
+
+      <p class="lead"><strong>Reemplazar el intercambio de Excel, correos y WhatsApp</strong> por un expediente digital ordenado, seguro y trazable que reúna los datos y documentos de cada candidato a inquilino y de sus fiadores.</p>
+
+      <div class="twocol">
+        <div class="card crema">
+          <h4>Hoy</h4>
+          <ul class="small-list">
+            <li>Los datos y documentos llegan por medios distintos.</li>
+            <li>El equipo concentra la información de forma manual.</li>
+            <li>No siempre es evidente qué documento falta.</li>
+            <li>La información sensible circula por canales no controlados.</li>
+            <li>Armar el paquete para investigación requiere trabajo repetido.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Con el portal</h4>
+          <ul class="small-list">
+            <li>Cada actor captura su información una sola vez.</li>
+            <li>Raíz y Forma ve el expediente completo y su estatus.</li>
+            <li>El sistema indica qué falta y qué ya se recibió.</li>
+            <li>El paquete para investigación se arma desde el expediente.</li>
+            <li>Queda registro de consultas y descargas.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout green">
+        <p><strong>El resultado esperado.</strong> Expedientes completos, menos idas y vueltas con los candidatos, información ordenada y una base confiable para que la Fase&nbsp;2 genere los documentos automáticamente.</p>
+      </div>
+
+      <p class="note">La Fase&nbsp;2 no se construye ahora. La Fase&nbsp;1 se diseña con la mira puesta en que los datos capturados alimenten después la generación de contratos, pólizas y pagarés.</p>
+    </div>
+  </section>
+
+  <!-- ================= 03 ACTORES ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">03 · Personas y roles</div>
+      <h2>Quién participa en el expediente</h2>
+    </div>
+
+    <p class="lead">Cada expediente reúne a los actores que apliquen según la póliza. Cada uno tiene un papel distinto, ve información distinta y realiza acciones distintas dentro del portal.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:24%">Actor</th>
+            <th style="width:38%">Su papel en el proceso</th>
+            <th style="width:38%">Qué hace en el portal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Arrendador</strong><br>Propietario del inmueble, persona física o moral.</td>
+            <td>Dueño del inmueble que se renta. Aporta sus datos, los del inmueble y la documentación que acredita la propiedad.</td>
+            <td>Llena su formulario y sube los documentos del inmueble y de su persona o empresa.</td>
+          </tr>
+          <tr>
+            <td><strong>Inquilino</strong><br>Persona física o moral.</td>
+            <td>Candidato a arrendatario. Aporta datos generales, financieros, referencias y documentos para la investigación.</td>
+            <td>Llena el formulario que corresponde a su tipo de persona y sube sus documentos.</td>
+          </tr>
+          <tr>
+            <td><strong>Fiador</strong><br>Persona física o moral, según la póliza.</td>
+            <td>Respalda la obligación del inquilino. Aporta datos, referencias y documentación de solvencia o garantía.</td>
+            <td>Llena su formulario y sube sus documentos, incluida la garantía que corresponda.</td>
+          </tr>
+          <tr>
+            <td><strong>Equipo de Raíz y Forma</strong></td>
+            <td>Administra el expediente, revisa la información, valida documentos y decide el estatus de la póliza.</td>
+            <td>Crea expedientes, comparte accesos, revisa, solicita correcciones, cambia el estatus y descarga el paquete de investigación.</td>
+          </tr>
+          <tr>
+            <td><strong>Proveedor de investigación</strong><br>Externo.</td>
+            <td>Realiza la investigación de crédito y antecedentes. No forma parte del portal ni de su operación diaria.</td>
+            <td>Recibe de Raíz y Forma el paquete del expediente. No accede al portal en la Fase&nbsp;1.</td>
+          </tr>
+          <tr>
+            <td><strong>Webi</strong></td>
+            <td>Diseña, desarrolla y da mantenimiento al portal; administra la infraestructura contratada.</td>
+            <td>No participa en la operación de los expedientes ni en la investigación. Custodia la plataforma y la seguridad.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <p><strong>Límite importante.</strong> El portal no realiza investigación de crédito ni de antecedentes. Organiza y entrega la información para que el proveedor externo de Raíz y Forma haga su trabajo, como ocurre hoy.</p>
+    </div>
+
+    <p class="note">En la Fase&nbsp;2 se sumará la plataforma de firma electrónica que Raíz y Forma ya utiliza (WeTrust), como destino de los documentos generados.</p>
+  </section>
+
+  <!-- ================= 04 FLUJO ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">04 · Operación</div>
+      <h2>Cómo funcionará la Fase 1</h2>
+    </div>
+
+    <p class="lead">El recorrido está pensado para que el actor haga el menor esfuerzo posible y para que Raíz y Forma conserve el control del expediente en todo momento.</p>
+
+    <div class="flow">
+      <div class="flow-step">
+        <h4>Alta del expediente</h4>
+        <p>Raíz y Forma crea el expediente con el nombre, celular y correo del propietario, del inquilino y del fiador; indica el tipo de inmueble y de póliza, y registra al asesor. Los actores completan el resto desde su liga.</p>
+      </div>
+      <div class="flow-step">
+        <h4>Acceso personal</h4>
+        <p>Se genera un acceso individual por actor. Raíz y Forma comparte la liga por WhatsApp y el sistema la envía automáticamente por correo; también puede reenviarla cuando haga falta.</p>
+      </div>
+      <div class="flow-step">
+        <h4>Captura guiada</h4>
+        <p>El actor llena su formulario según su perfil, con campos validados y una lista visible de lo que falta completar.</p>
+      </div>
+      <div class="flow-step">
+        <h4>Carga de documentos</h4>
+        <p>Sube sus archivos desde el celular o la computadora. El sistema valida formato y tamaño, y marca cada documento recibido.</p>
+      </div>
+      <div class="flow-step">
+        <h4>Revisión interna</h4>
+        <p>Raíz y Forma consulta el expediente completo, identifica faltantes, solicita correcciones y actualiza el estatus.</p>
+      </div>
+      <div class="flow-step">
+        <h4>Paquete de investigación</h4>
+        <p>Cuando el expediente está completo y aprobado por Raíz y Forma, el sistema arma el paquete con los datos y documentos para enviarlo al proveedor.</p>
+      </div>
+      <div class="flow-step">
+        <h4>Resultado y cierre</h4>
+        <p>El proveedor entrega su investigación fuera del portal. Raíz y Forma registra el resultado y el estatus final del expediente.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <p><strong>Acceso de los actores.</strong> El envío de la liga quedó definido por WhatsApp y correo: WhatsApp lo comparte Raíz y Forma y el correo sale automáticamente. El mecanismo exacto de acceso (enlace personal o cuenta con acceso propio) está por definirse; Webi recomienda el enlace personal para simplificar la experiencia del candidato. La decisión se registra en la sección&nbsp;10.</p>
+    </div>
+  </section>
+
+  <!-- ================= 05 REGLAS A ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">05 · Reglas del negocio</div>
+      <h2>Cómo se organiza y se controla la información</h2>
+    </div>
+
+    <h3>5.1 Un expediente por póliza</h3>
+    <p>Cada póliza tiene un expediente propio. El expediente reúne a los actores que apliquen, los datos capturados, los documentos recibidos y el historial de estatus. No se manejan carpetas sueltas ni versiones paralelas: el expediente es la única fuente de verdad.</p>
+
+    <p><strong>Información para abrir el expediente.</strong> Basta con el nombre, celular y correo del propietario, del inquilino y del fiador; cada actor completa el resto desde su liga. En el alta se registra el asesor que trae el trámite, el tipo de inmueble y el tipo de póliza (básica o plus). Raíz y Forma indica también la duración, las fechas de inicio, terminación y firma del contrato, y el periodo de gracia cuando aplique.</p>
+
+    <p>El monto de la póliza se calcula con el tabulador que Raíz y Forma proporcione, considerando el monto de la renta, el tipo de renta (habitacional o comercial) y el tipo de póliza.</p>
+
+    <h3>5.2 Acceso personal e independiente</h3>
+    <ul>
+      <li>Cada actor accede únicamente a su propia información y a sus propios documentos.</li>
+      <li>Un actor no ve los datos de otro actor del mismo expediente.</li>
+      <li>Solo el personal autorizado de Raíz y Forma puede consultar el expediente completo.</li>
+      <li>Raíz y Forma puede reenviar o revocar un acceso cuando sea necesario.</li>
+    </ul>
+
+    <h3>5.3 Persona física y persona moral</h3>
+    <p>El formulario y los documentos cambian según el tipo de persona. Un inquilino persona física presenta datos personales, laborales y referencias; una persona moral presenta datos de la empresa, de su representante legal y documentación corporativa. El portal muestra solo lo que corresponde a cada caso.</p>
+
+    <h3>5.4 Tipo de inmueble</h3>
+    <p>El expediente distingue si el inmueble es habitacional o comercial. En la Fase&nbsp;1 este dato ordena el expediente y prepara la información para la Fase&nbsp;2, donde definirá las cláusulas del contrato y de la póliza.</p>
+
+    <h3>5.5 Datos que se solicitan</h3>
+    <p>Los formularios se organizan en cuatro grupos: datos generales, datos financieros o laborales, referencias personales y datos del inmueble (para el arrendador). Los campos exactos se toman del formato que Raíz y Forma utiliza hoy y se validan antes de construir cada formulario.</p>
+
+    <div class="callout green">
+      <p><strong>Regla de oro.</strong> El portal pide una sola vez la información. Si un dato ya fue capturado por un actor, no se vuelve a solicitar a otro; Raíz y Forma lo completa o lo valida internamente cuando corresponda.</p>
+    </div>
+  </section>
+
+  <!-- ================= 05 REGLAS B ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">05 · Reglas del negocio</div>
+      <h2>Documentos, estatus y cierre del expediente</h2>
+    </div>
+
+    <h3>5.6 Documentos que se solicitan</h3>
+    <p>La siguiente tabla resume los documentos por actor. La lista definitiva se valida contra el checklist actual de Raíz y Forma; el portal mostrará solo lo que aplique a cada caso.</p>
+
+    <div class="table-wrap">
+      <table class="compact">
+        <thead>
+          <tr>
+            <th style="width:27%">Actor</th>
+            <th>Documentos que se solicitan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Arrendador persona física</strong></td>
+            <td>INE o pasaporte · Predial y escritura del inmueble.</td>
+          </tr>
+          <tr>
+            <td><strong>Arrendador persona moral</strong></td>
+            <td>INE o pasaporte del representante legal · Predial y escritura · Acta constitutiva y documento que acredite al representante legal.</td>
+          </tr>
+          <tr>
+            <td><strong>Inquilino persona física</strong></td>
+            <td>INE o pasaporte · Forma migratoria (si es extranjero) · Comprobante de domicilio · Comprobante de ingresos de los últimos 3 meses.</td>
+          </tr>
+          <tr>
+            <td><strong>Inquilino persona moral</strong></td>
+            <td>Escritura constitutiva · Documento que designe al representante legal · Constancia de situación fiscal · Estados de cuenta de los últimos 3 meses · INE o pasaporte del representante legal.</td>
+          </tr>
+          <tr>
+            <td><strong>Fiador persona física</strong></td>
+            <td>INE o pasaporte · Forma migratoria (si es extranjero) · Comprobante de domicilio · Comprobante de ingresos de los últimos 3 meses, o propiedad en garantía.</td>
+          </tr>
+          <tr>
+            <td><strong>Fiador persona moral</strong></td>
+            <td>Escritura constitutiva · Documento del representante legal · Constancia de situación fiscal · Estados de cuenta de los últimos 3 meses · INE o pasaporte del representante legal.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="table-caption">Resumen de negocio. La forma migratoria se solicita únicamente a inquilinos y fiadores extranjeros. El checklist final, los campos obligatorios y los formatos aceptados se confirman con Raíz y Forma.</p>
+    </div>
+
+    <h3>5.7 Estatus del expediente <span class="tag green" style="vertical-align:middle">Confirmado</span></h3>
+    <div class="table-wrap">
+      <table class="compact">
+        <thead>
+          <tr>
+            <th style="width:27%">Estatus</th>
+            <th style="width:48%">Qué significa</th>
+            <th style="width:25%">Quién lo actualiza</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Recibiendo información</strong></td><td>El expediente está abierto y se esperan datos o documentos de uno o más actores.</td><td>Raíz y Forma / automático</td></tr>
+          <tr><td><strong>En revisión</strong></td><td>Ya hay información suficiente y el equipo revisa contenido, faltantes y legibilidad.</td><td>Raíz y Forma</td></tr>
+          <tr><td><strong>Completo, por aprobar</strong></td><td>Ya no falta ningún dato ni documento del checklist; el sistema lo marca automáticamente.</td><td>Automático</td></tr>
+          <tr><td><strong>Listo para investigación</strong></td><td>Raíz y Forma aprobó el expediente completo y el paquete puede entregarse al proveedor.</td><td>Raíz y Forma</td></tr>
+          <tr><td><strong>En investigación</strong></td><td>El paquete se entregó al proveedor externo y se espera su resultado.</td><td>Raíz y Forma</td></tr>
+          <tr><td><strong>Aprobado / Observado</strong></td><td>Se registró el resultado de la investigación. Si hay observaciones, se indica el motivo.</td><td>Raíz y Forma</td></tr>
+        </tbody>
+      </table>
+      <p class="table-caption">Cierre híbrido: el sistema marca el expediente como completo al cumplir el checklist y Raíz y Forma da la aprobación final. El portal conserva el historial de cada cambio.</p>
+    </div>
+  </section>
+
+  <!-- ================= 05 REGLAS C ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">05 · Reglas del negocio</div>
+      <h2>Cierre del expediente y reglas clave</h2>
+    </div>
+
+    <h3>5.8 Correcciones y reemplazos</h3>
+    <p>Un actor puede reemplazar un documento hasta que Raíz y Forma apruebe el expediente como listo para investigación, aunque el sistema ya lo haya marcado como completo. Después de la aprobación, cualquier cambio lo autoriza Raíz y Forma. Todo reemplazo queda registrado para saber qué cambió y cuándo. <span class="tag">Propuesta</span></p>
+
+    <h3>5.9 Investigación externa y conservación</h3>
+    <p>El proveedor de investigación recibe el paquete del expediente y entrega su resultado por sus propios medios. Raíz y Forma registra el resultado en el portal. El tiempo de conservación de la información se define con Raíz y Forma conforme a su aviso de privacidad y a sus obligaciones legales.</p>
+
+    <h3>5.10 Resumen de reglas clave</h3>
+    <div class="twocol">
+      <div class="card">
+        <h4>El expediente</h4>
+        <ul class="small-list">
+          <li>Uno por póliza, con los actores que apliquen.</li>
+          <li>Cada actor ve solo su propia información.</li>
+          <li>Raíz y Forma controla accesos, revisiones y estatus.</li>
+          <li>Todo cambio queda en el historial del expediente.</li>
+        </ul>
+      </div>
+      <div class="card crema">
+        <h4>La operación</h4>
+        <ul class="small-list">
+          <li>La información se captura una sola vez.</li>
+          <li>Cada documento tiene un estado: pendiente, recibido o por corregir.</li>
+          <li>El paquete se genera desde el expediente completo y aprobado por Raíz y Forma.</li>
+          <li>La investigación y la firma siguen con sus proveedores actuales.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Ejemplo: cuando falta un documento</h3>
+    <div class="flow" style="grid-template-columns: repeat(3, 1fr); margin-top: 3mm;">
+      <div class="flow-step">
+        <h4>Falta un comprobante</h4>
+        <p>El sistema marca el documento como pendiente y le muestra al actor exactamente qué debe subir.</p>
+      </div>
+      <div class="flow-step">
+        <h4>El actor corrige</h4>
+        <p>Recibe el aviso de Raíz y Forma, reemplaza el archivo y el expediente se actualiza al momento.</p>
+      </div>
+      <div class="flow-step">
+        <h4>Se retoma la revisión</h4>
+        <p>El estatus avanza cuando el expediente queda completo y Raíz y Forma lo aprueba.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <p><strong>Regla de cierre.</strong> El sistema marca el expediente como completo en automático cuando ya no falta ningún dato ni documento del checklist. Raíz y Forma revisa y da la aprobación final antes de marcarlo listo para investigación.</p>
+    </div>
+  </section>
+
+  <!-- ================= 06 FASE 2 ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">06 · Visión futura</div>
+      <h2>Qué hará la Fase 2</h2>
+    </div>
+
+    <p class="lead">La Fase&nbsp;2 convierte la información del expediente en los documentos que hoy se llenan a mano. No forma parte de la Fase&nbsp;1: se planifica y se cotiza por separado.</p>
+
+    <div class="threecol">
+      <div class="card">
+        <h4>Contrato de arrendamiento</h4>
+        <p>Se arma con los datos del expediente y las cláusulas que correspondan al tipo de inmueble.</p>
+      </div>
+      <div class="card">
+        <h4>Contrato de póliza</h4>
+        <p>Se genera a partir de sus machotes, con las condiciones y vigencias del caso.</p>
+      </div>
+      <div class="card">
+        <h4>Pagarés</h4>
+        <p>Se calculan fechas y montos, y se preparan para la firma electrónica.</p>
+      </div>
+    </div>
+
+    <h3>Qué incluye la visión de la Fase 2</h3>
+    <ul>
+      <li>Generación automática de contrato de arrendamiento, contrato de póliza y pagarés.</li>
+      <li>Cláusulas distintas para inmuebles habitacionales y comerciales.</li>
+      <li>Cálculo de fechas y montos a partir de los datos capturados.</li>
+      <li>Envío de los documentos a la plataforma de firma electrónica que Raíz y Forma ya utiliza.</li>
+      <li>Historial de documentos generados por expediente.</li>
+    </ul>
+
+    <h3>Qué necesita la Fase 2 para arrancar</h3>
+    <ul>
+      <li>Los machotes actuales del contrato de arrendamiento, el contrato de póliza y los pagarés.</li>
+      <li>Las variantes de cláusulas por tipo de inmueble.</li>
+      <li>La validación legal de los textos y de las reglas de cálculo por parte de Raíz y Forma.</li>
+      <li>Los criterios para decidir qué documento se genera en cada caso.</li>
+    </ul>
+
+    <div class="callout">
+      <p><strong>Importante.</strong> La Fase&nbsp;1 deja preparada la información y la estructura del expediente. La Fase&nbsp;2 se puede pausar sin detener la operación del portal de captura.</p>
+    </div>
+  </section>
+
+  <!-- ================= 07 SEGURIDAD ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">07 · Confianza</div>
+      <h2>Seguridad, privacidad y propiedad</h2>
+    </div>
+
+    <p class="lead">La información de los candidatos es sensible. El portal se diseña con controles proporcionales al aviso de privacidad de Raíz y Forma y a la confianza que la empresa ofrece a sus clientes.</p>
+
+    <div class="twocol">
+      <div>
+        <h3 style="margin-top:0">Protección de la información</h3>
+        <ul>
+          <li><strong>Información cifrada</strong> en tránsito y en almacenamiento.</li>
+          <li><strong>Accesos limitados por rol:</strong> cada actor ve solo lo suyo; solo el personal autorizado ve el expediente completo.</li>
+          <li><strong>Registro de consultas y descargas:</strong> queda constancia de quién consultó o descargó información y cuándo.</li>
+          <li><strong>Respaldos automáticos</strong> y capacidad de recuperación ante fallas.</li>
+          <li><strong>Infraestructura administrada</strong> y monitoreada por Webi, sin servidores pendientes de contratar por parte de Raíz y Forma.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Privacidad y propiedad</h3>
+        <ul>
+          <li><strong>Aviso de privacidad:</strong> Raíz y Forma entrega el texto final; Webi lo integra y lo muestra en los puntos de captura.</li>
+          <li><strong>Uso limitado:</strong> la información se usa solo para la operación del expediente y la póliza.</li>
+          <li><strong>Propiedad del producto:</strong> el portal y la información son de Raíz y Forma.</li>
+          <li><strong>Confidencialidad:</strong> Webi opera bajo un acuerdo de confidencialidad (NDA) y no utiliza la información para otros fines.</li>
+          <li><strong>Derechos de los titulares:</strong> el portal facilita localizar la información para atender solicitudes de acceso, corrección o eliminación.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <p><strong>Compromiso de diseño.</strong> La seguridad no se agrega al final: se define desde la estructura del portal, los accesos y la forma en que se almacenan y descargan los documentos.</p>
+    </div>
+
+    <p class="note">Este apartado describe compromisos de operación y diseño. Los detalles legales y las responsabilidades específicas se establecen en el contrato y en el aviso de privacidad de Raíz y Forma.</p>
+  </section>
+
+  <!-- ================= 08 RESPONSABILIDADES ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">08 · Trabajo conjunto</div>
+      <h2>Responsabilidades y tiempos</h2>
+    </div>
+
+    <p class="lead">El proyecto avanza más rápido cuando cada parte sabe qué le corresponde. Estas son las aportaciones principales para la Fase&nbsp;1.</p>
+
+    <div class="twocol">
+      <div class="card">
+        <h4>Raíz y Forma aporta</h4>
+        <ul class="small-list">
+          <li>El checklist final de documentos y los campos obligatorios.</li>
+          <li>El catálogo de estatus y las reglas de aprobación.</li>
+          <li>El tabulador de pólizas y los criterios para calcular el monto.</li>
+          <li>El texto legal del aviso de privacidad.</li>
+          <li>Los machotes y variantes para la Fase&nbsp;2, cuando se planifique.</li>
+          <li>Accesos al dominio y a las cuentas necesarias.</li>
+          <li>Validación de avances y disponibilidad para pruebas.</li>
+          <li>La decisión final sobre quién aprueba o rechaza un expediente.</li>
+        </ul>
+      </div>
+      <div class="card crema">
+        <h4>Webi aporta</h4>
+        <ul class="small-list">
+          <li>El análisis, el diseño y el desarrollo del portal.</li>
+          <li>La administración del hosting y de la base de datos.</li>
+          <li>La implementación de los controles de seguridad y respaldos.</li>
+          <li>La etapa de pruebas y ajustes de la Fase&nbsp;1.</li>
+          <li>La entrega, la capacitación y el acompañamiento inicial.</li>
+          <li>El mantenimiento mensual según las condiciones del contrato.</li>
+          <li>La confidencialidad y el resguardo de la información.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Calendario y forma de trabajo</h3>
+    <ul>
+      <li><strong>Fase&nbsp;1:</strong> calendario estimado de tres semanas a partir de la firma, con reuniones periódicas para mostrar avances.</li>
+      <li><strong>Pruebas y ajustes:</strong> la etapa de prueba y corrección de la Fase&nbsp;1 está incluida en el alcance.</li>
+      <li><strong>Fase&nbsp;2:</strong> se planifica por separado y puede pausarse sin afectar la operación de la Fase&nbsp;1.</li>
+      <li><strong>Mantenimiento:</strong> inicia según el plazo y las condiciones que se acuerden en el contrato.</li>
+      <li><strong>Cambios de alcance:</strong> cualquier función nueva se evalúa y se cotiza por separado para no mover el calendario acordado.</li>
+    </ul>
+
+    <div class="callout">
+      <p><strong>Reuniones de avance.</strong> Además de las entregas, se recomienda una revisión periódica con el equipo de Raíz y Forma para validar pantallas, textos y reglas antes de que el trabajo avance a la siguiente etapa.</p>
+    </div>
+  </section>
+
+  <!-- ================= 09 + 10 ================= -->
+  <section class="page">
+    <div class="section">
+      <div class="sec-head">
+        <div class="kicker">09 · Límites del proyecto</div>
+        <h2>Lo que no incluye la Fase 1</h2>
+      </div>
+
+      <div class="twocol">
+        <ul class="small-list">
+          <li><strong>Investigación de crédito y antecedentes.</strong> La realiza el proveedor externo de Raíz y Forma.</li>
+          <li><strong>Firma electrónica.</strong> La operación se mantiene en WeTrust.</li>
+          <li><strong>Generación automática de documentos.</strong> Corresponde a la Fase&nbsp;2.</li>
+          <li><strong>Integración automática con el proveedor de investigación.</strong> La entrega del paquete es manual.</li>
+        </ul>
+        <ul class="small-list">
+          <li><strong>Rediseño del sitio web público.</strong> Es una opción adicional, cotizada por separado.</li>
+          <li><strong>Aplicación móvil nativa.</strong> El portal funciona en el navegador del celular o la computadora.</li>
+          <li><strong>Migración de expedientes históricos.</strong> Se puede acordar aparte si se necesita.</li>
+          <li><strong>Operación y atención al público.</strong> El portal es una herramienta de Raíz y Forma.</li>
+        </ul>
+      </div>
+
+      <p class="note">Si alguna de estas funciones es indispensable para la operación, conviene señalarlo antes de cerrar el alcance para evaluar su impacto en tiempo y costo.</p>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <div class="kicker">10 · Decisiones abiertas</div>
+        <h2>Puntos por confirmar</h2>
+      </div>
+
+      <p>Ya quedaron confirmados el alta con datos básicos, el envío de ligas por WhatsApp y correo (WhatsApp manual y correo automático), el tipo de póliza y las fechas, el cierre híbrido y la forma migratoria para extranjeros. Los puntos de la tabla conviene cerrarlos en la primera semana; la columna de propuesta es la recomendación de Webi.</p>
+
+      <div class="table-wrap">
+        <table class="compact">
+          <thead>
+            <tr>
+              <th style="width:24%">Tema</th>
+              <th style="width:34%">Lo que falta definir</th>
+              <th style="width:42%">Propuesta de Webi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Acceso y vigencia</strong></td>
+              <td>Enlace o cuenta, correo remitente y vigencia.</td>
+              <td>Enlace personal, envío automático por correo, WhatsApp manual, vigencia inicial de 14 días, reenviable y revocable por Raíz y Forma.</td>
+            </tr>
+            <tr>
+              <td><strong>Tabulador de póliza</strong></td>
+              <td>Recibir el tabulador y las reglas de cálculo.</td>
+              <td>Configurarlo en el portal en cuanto Raíz y Forma lo envíe.</td>
+            </tr>
+            <tr>
+              <td><strong>Paquete de investigación</strong></td>
+              <td>Formato y contenido que espera el proveedor.</td>
+              <td>Carpeta comprimida con documentos originales y una ficha de datos en PDF.</td>
+            </tr>
+            <tr>
+              <td><strong>Checklist de documentos</strong></td>
+              <td>Lista definitiva y campos obligatorios por actor.</td>
+              <td>Partir del formato actual y cerrarlo en la primera semana.</td>
+            </tr>
+            <tr>
+              <td><strong>Fiador persona moral</strong></td>
+              <td>Confirmar si se permiten fiadores empresa.</td>
+              <td>Mantenerlo habilitado, con la misma documentación corporativa.</td>
+            </tr>
+            <tr>
+              <td><strong>Validación y reemplazos</strong></td>
+              <td>Responsable interno que aprueba y hasta cuándo se permite sustituir un documento.</td>
+              <td>Reemplazos hasta la aprobación final; un responsable de Raíz y Forma aprueba y puede rechazar.</td>
+            </tr>
+            <tr>
+              <td><strong>Expedientes anteriores</strong></td>
+              <td>Si se migrarán los expedientes que hoy viven en Excel.</td>
+              <td>No incluirlos en la Fase&nbsp;1; evaluarlos como alcance adicional.</td>
+            </tr>
+            <tr>
+              <td><strong>Aviso de privacidad</strong></td>
+              <td>Texto final y responsable de atención a titulares.</td>
+              <td>Raíz y Forma entrega el texto; Webi lo integra en los puntos de captura.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="note">Las reglas marcadas como propuesta en este documento se confirman junto con estos puntos.</p>
+    </div>
+  </section>
+
+  <!-- ================= 11 CIERRE ================= -->
+  <section class="page">
+    <div class="sec-head">
+      <div class="kicker">11 · Cierre</div>
+      <h2>Próximos pasos</h2>
+    </div>
+
+    <p class="lead">Con este documento revisado y los puntos abiertos resueltos, el proyecto puede avanzar sin ambigüedades de alcance.</p>
+
+    <ol>
+      <li><strong>Revisar esta versión actualizada</strong> y confirmar que refleja los acuerdos.</li>
+      <li><strong>Cerrar los puntos de la sección&nbsp;10</strong> y entregar el checklist definitivo de documentos y el tabulador de pólizas.</li>
+      <li><strong>Firmar el NDA y el contrato</strong> de forma digital.</li>
+      <li><strong>Arrancar la Fase&nbsp;1</strong> el mismo día de la firma, con el calendario acordado.</li>
+    </ol>
+
+    <div class="callout green">
+      <p><strong>Contacto del proyecto.</strong> Xavier Portas · líder del proyecto en Webi. Documento preparado por Jorge Gómez. El seguimiento se realiza por el grupo de trabajo acordado con el equipo de Raíz y Forma.</p>
+    </div>
+
+    <p class="note" style="margin-top:6mm">Versión 1.3 · Diciembre de 2026 · Documento preparado por Webi para Raíz y Forma.</p>
+  </section>
+
+</body>
+</html>

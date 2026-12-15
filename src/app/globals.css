@@ -7,12 +7,33 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-sans: var(--font-texto), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
-  --font-heading: "Cormorant Garamond", Georgia, Cambria, "Times New Roman",
+  --font-heading: var(--font-titulos), Georgia, Cambria, "Times New Roman",
     serif;
+  --color-primary-hover: var(--primary-hover);
+  --color-brand: var(--primary);
+  --color-brand-hover: var(--primary-hover);
+  --color-brand-secondary: var(--ocre);
+  --color-brand-tertiary: var(--verde-claro);
+  --color-brand-sand: var(--beige);
+  --color-brand-cream: var(--crema);
+  --color-status-neutral: var(--status-neutral);
+  --color-status-neutral-foreground: var(--status-neutral-foreground);
+  --color-status-info: var(--status-info);
+  --color-status-info-foreground: var(--status-info-foreground);
+  --color-status-progress: var(--status-progress);
+  --color-status-progress-foreground: var(--status-progress-foreground);
+  --color-status-success: var(--status-success);
+  --color-status-success-foreground: var(--status-success-foreground);
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-foreground: var(--status-warning-foreground);
+  --color-status-danger: var(--status-danger);
+  --color-status-danger-foreground: var(--status-danger-foreground);
+  --shadow-card: 0 1px 2px 0 rgb(43 43 39 / 0.06);
+  --shadow-bar: 0 -4px 12px 0 rgb(43 43 39 / 0.08);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -52,38 +73,59 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  /* Paleta oficial Raíz y Forma (manual de identidad) */
+  --crema: #fbf8f2;
+  --ocre: #bb6b28;
+  --verde-claro: #5f6c36;
+  --beige: #d99f5b;
+
+  --background: var(--crema);
+  --foreground: #2b2b27;
+  --card: #ffffff;
+  --card-foreground: #2b2b27;
+  --popover: #ffffff;
+  --popover-foreground: #2b2b27;
+  --primary: #1c3d2f;
+  --primary-hover: #2d5543;
+  --primary-foreground: #ffffff;
+  --secondary: #edf2ee;
+  --secondary-foreground: #1c3d2f;
+  --muted: #f1ece2;
+  --muted-foreground: #5f5c54;
+  --accent: #f8efe5;
+  --accent-foreground: #6b3a12;
+  --destructive: #9b2c1f;
+  --border: #e6dfd2;
+  --input: #918b7e;
+  --ring: #1c3d2f;
+  --chart-1: #1c3d2f;
+  --chart-2: #bb6b28;
+  --chart-3: #5f6c36;
+  --chart-4: #d99f5b;
+  --chart-5: #6e6b63;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #2b2b27;
+  --sidebar-primary: #1c3d2f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #edf2ee;
+  --sidebar-accent-foreground: #1c3d2f;
+  --sidebar-border: #e6dfd2;
+  --sidebar-ring: #1c3d2f;
+
+  /* Estados semánticos (pares con contraste AA verificado) */
+  --status-neutral: #ece7dd;
+  --status-neutral-foreground: #4d4a42;
+  --status-info: #edf2ee;
+  --status-info-foreground: #1c3d2f;
+  --status-progress: #eef0e4;
+  --status-progress-foreground: #414b22;
+  --status-success: #1c3d2f;
+  --status-success-foreground: #ffffff;
+  --status-warning: #f8efe5;
+  --status-warning-foreground: #6b3a12;
+  --status-danger: #f6e3df;
+  --status-danger-foreground: #8a2318;
 }
 
 .dark {
@@ -122,12 +164,27 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;
   }
   html {
     @apply font-sans;
+  }
+  h1,
+  h2 {
+    @apply font-heading text-primary;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

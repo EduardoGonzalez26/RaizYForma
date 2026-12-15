@@ -54,7 +54,7 @@ function EnlaceCreadoCard({
   )}`;
 
   return (
-    <li className="space-y-3 rounded-lg border p-4">
+    <li className="space-y-3 rounded-xl border bg-card p-4 shadow-card">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-medium">
           {rolActorLabels[enlace.rol] ?? enlace.rol} · {enlace.nombre}
@@ -66,7 +66,7 @@ function EnlaceCreadoCard({
 
       <p
         className={`text-xs ${
-          enlace.emailEnviado ? "text-emerald-700" : "text-amber-700"
+          enlace.emailEnviado ? "text-primary" : "text-accent-foreground"
         }`}
       >
         {enlace.emailEnviado
@@ -141,9 +141,9 @@ export function ExpedienteForm({ asesores }: { asesores: AsesorOption[] }) {
   if (state.status === "success") {
     return (
       <div className="space-y-6">
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-          <p className="font-medium text-emerald-900">Expediente creado</p>
-          <p className="text-sm text-emerald-800">
+        <div className="rounded-xl border border-primary/20 bg-secondary p-4">
+          <p className="font-medium text-primary">Expediente creado</p>
+          <p className="text-sm text-secondary-foreground">
             Folio <span className="font-medium">{state.folio}</span>. Los
             enlaces personales ya están generados.
           </p>
@@ -210,7 +210,7 @@ export function ExpedienteForm({ asesores }: { asesores: AsesorOption[] }) {
         </p>
       ) : null}
 
-      <section className="space-y-4 rounded-lg border p-4 sm:p-6">
+      <section className="space-y-4 rounded-xl border bg-card p-4 shadow-card sm:p-6">
         <div className="space-y-1">
           <h2 className="font-heading text-xl font-semibold">
             Datos del expediente
@@ -317,8 +317,9 @@ export function ExpedienteForm({ asesores }: { asesores: AsesorOption[] }) {
               disabled={isPending}
             />
             <p className="text-xs text-muted-foreground">
-              Si capturas la renta y una fecha de inicio en 2027, se calcula el
-              monto con el tabulador.
+              Si capturas la renta mensual y una fecha de inicio en 2027, se
+              calcula el monto de la póliza con el tabulador por rango (sin
+              IVA).
             </p>
           </div>
 
@@ -329,7 +330,7 @@ export function ExpedienteForm({ asesores }: { asesores: AsesorOption[] }) {
               checked={tieneAsesor}
               onChange={(event) => setTieneAsesor(event.target.checked)}
               disabled={isPending}
-              className="size-4 accent-foreground"
+              className="size-5 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
             />
             <Label htmlFor="tiene_asesor">¿El expediente tiene asesor?</Label>
           </div>
@@ -399,7 +400,7 @@ export function ExpedienteForm({ asesores }: { asesores: AsesorOption[] }) {
         <fieldset
           key={actor.key}
           data-actor={actor.key}
-          className="space-y-4 rounded-lg border p-4 sm:p-6"
+          className="space-y-4 rounded-xl border bg-card p-4 shadow-card sm:p-6"
         >
           <legend className="px-1 font-heading text-xl font-semibold">
             {actor.titulo}

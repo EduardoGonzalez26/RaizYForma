@@ -1,6 +1,56 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./globals.css";
+
+const fuenteTitulos = localFont({
+  src: [
+    {
+      path: "./fonts/cormorant-garamond-500-latin.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "./fonts/cormorant-garamond-600-latin.woff2",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "./fonts/cormorant-garamond-700-latin.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  variable: "--font-titulos",
+  display: "swap",
+});
+
+const fuenteTexto = localFont({
+  src: [
+    {
+      path: "./fonts/source-sans-3-400-latin.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/source-sans-3-500-latin.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "./fonts/source-sans-3-600-latin.woff2",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "./fonts/source-sans-3-700-latin.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  variable: "--font-texto",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Raíz y Forma — Portal de expedientes",
@@ -10,7 +60,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" className="h-full antialiased">
+    <html
+      lang="es"
+      className={`${fuenteTitulos.variable} ${fuenteTexto.variable} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

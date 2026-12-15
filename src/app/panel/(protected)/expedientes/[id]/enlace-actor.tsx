@@ -248,8 +248,8 @@ export function EnlaceActor({
         <p
           className={
             emailEstado.enviado
-              ? "text-xs text-emerald-700"
-              : "text-xs text-amber-700"
+              ? "text-xs text-primary"
+              : "text-xs text-accent-foreground"
           }
         >
           {emailEstado.enviado

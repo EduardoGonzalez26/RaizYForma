@@ -15,7 +15,7 @@ export function LoginForm() {
   return (
     <form
       action={formAction}
-      className="space-y-4 rounded-lg border bg-card p-6 shadow-sm"
+      className="space-y-5 rounded-xl border bg-card p-6 shadow-card"
     >
       <div className="space-y-2">
         <Label htmlFor="email">Correo electrónico</Label>
@@ -27,6 +27,7 @@ export function LoginForm() {
           required
           disabled={isPending}
           aria-invalid={state.error ? true : undefined}
+          aria-describedby={state.error ? "login-error" : undefined}
         />
       </div>
 
@@ -39,11 +40,14 @@ export function LoginForm() {
           autoComplete="current-password"
           required
           disabled={isPending}
+          aria-invalid={state.error ? true : undefined}
+          aria-describedby={state.error ? "login-error" : undefined}
         />
       </div>
 
       {state.error ? (
         <p
+          id="login-error"
           role="alert"
           className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
         >

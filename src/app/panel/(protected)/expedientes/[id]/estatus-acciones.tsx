@@ -71,7 +71,7 @@ export function EstatusAcciones({
 
   return (
     <section
-      className="space-y-4 rounded-lg border p-4 sm:p-6"
+      className="space-y-4 rounded-xl border bg-card p-4 shadow-card sm:p-6"
       aria-labelledby="estatus-acciones"
     >
       <div className="space-y-1">

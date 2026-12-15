@@ -148,7 +148,7 @@ Implementación: hash SHA-256, expiración de 30 días y revocación del enlace 
 - monto_poliza.
 - vigente_desde, vigente_hasta.
 
-Seed 2027 provisional aplicado (40 filas). Pendiente confirmar topes, IVA, vigencia y rentas mayores a 50,000.
+Seed 2027 aplicado (40 filas). Rangos confirmados como intervalos `(min, max]` (p. ej. `$0–$7,000`, `$7,000.01–$10,000`); no mostrar "Hasta". Montos de la tabla sin IVA (no se suma 16%); etiquetas de plataforma y ficha PDF como "sin IVA". Vigencia desde 2027-01-01 para pólizas nuevas y renovaciones (no se aclara en la plataforma). Renta mensual en MXN confirmada. Pendiente del cliente: tarifa para rentas mayores a $50,000 (la enviarán); hasta entonces `calcular_monto_poliza` devuelve `null` y no aplica el último renglón como fallback.
 
 ### Fase 2
 

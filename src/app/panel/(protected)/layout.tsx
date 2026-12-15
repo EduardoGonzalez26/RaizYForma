@@ -1,4 +1,5 @@
 import { io } from "next/cache";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -59,22 +60,38 @@ export default async function PanelLayout({ children }: { children: ReactNode })
 
   return (
     <div className="flex min-h-svh flex-1 flex-col">
-      <header className="border-b bg-background">
+      <a
+        href="#contenido-panel"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+      >
+        Saltar al contenido
+      </a>
+      <header className="border-b border-border border-t-4 border-t-primary bg-card">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
               href="/panel/expedientes"
-              className="font-heading text-xl font-semibold tracking-tight"
+              aria-label="Raíz y Forma — Expedientes"
+              className="inline-flex items-center"
             >
-              Raíz y Forma
+              <Image
+                src="/raiz-y-forma-logo.png"
+                alt="Raíz y Forma"
+                width={2814}
+                height={580}
+                className="hidden h-auto w-[220px] md:block"
+              />
+              <span className="font-heading text-2xl font-semibold tracking-tight text-primary md:hidden">
+                Raíz y Forma
+              </span>
             </Link>
-            <span className="hidden text-xs uppercase tracking-[0.2em] text-muted-foreground sm:inline">
+            <span className="hidden text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground lg:inline">
               Panel
             </span>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden text-right sm:block">
+            <div className="hidden text-right lg:block">
               <p className="text-sm font-medium leading-none">{nombre}</p>
               <p className="text-xs text-muted-foreground">
                 {correo} · {rolLabel[profile.rol] ?? profile.rol}
@@ -96,13 +113,16 @@ export default async function PanelLayout({ children }: { children: ReactNode })
         >
           <Link
             href="/panel/expedientes"
-            className="rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
+            aria-current="page"
+            className="rounded-lg border border-primary/15 bg-secondary px-3 py-2.5 text-sm font-semibold text-primary"
           >
             Expedientes
           </Link>
         </nav>
 
-        <main className="min-w-0 flex-1">{children}</main>
+        <main id="contenido-panel" tabIndex={-1} className="min-w-0 flex-1">
+          {children}
+        </main>
       </div>
     </div>
   );

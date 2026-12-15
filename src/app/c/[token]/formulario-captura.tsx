@@ -141,7 +141,7 @@ function CampoTexto({
         step={step}
         inputMode={inputMode}
         autoComplete={autoComplete}
-        className="h-10 text-base md:text-sm"
+        className="text-base md:text-sm"
       />
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
@@ -179,7 +179,7 @@ function CampoSelect({
         defaultValue={defaultValue}
         required={required}
         onChange={(event) => onValueChange?.(event.target.value)}
-        className="h-10 text-base md:text-sm"
+        className="text-base md:text-sm"
       >
         {options.map((opcion) => (
           <option key={opcion.value} value={opcion.value}>
@@ -249,7 +249,7 @@ function CampoMoneda({
         name={name}
         defaultValue={defaultValue}
         placeholder={placeholder}
-        className="h-10 text-base md:text-sm"
+        className="text-base md:text-sm"
       />
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
@@ -282,7 +282,7 @@ function CampoClabe({
         autoComplete="off"
         value={valor}
         onChange={(event) => setValor(formatearClabe(event.target.value))}
-        className="h-10 text-base md:text-sm"
+        className="text-base md:text-sm"
       />
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
@@ -347,7 +347,7 @@ function CampoPeriodo({
   const nameDuracion = `datos_${idPrefix}`;
 
   return (
-    <fieldset className="space-y-3 rounded-lg border p-4 sm:col-span-2">
+    <fieldset className="space-y-3 rounded-lg border bg-muted/30 p-4 sm:col-span-2">
       <legend className="px-1 text-sm font-medium">{label}</legend>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-2">
@@ -362,7 +362,7 @@ function CampoPeriodo({
               setTouched(true);
               setInicio(event.target.value);
             }}
-            className="h-10 text-base md:text-sm"
+            className="text-base md:text-sm"
           />
         </div>
         <div className="space-y-2">
@@ -378,7 +378,7 @@ function CampoPeriodo({
               setTouched(true);
               setFin(event.target.value);
             }}
-            className="h-10 text-base md:text-sm"
+            className="text-base md:text-sm"
           />
         </div>
       </div>
@@ -393,7 +393,7 @@ function CampoPeriodo({
               setFin("");
             }
           }}
-          className="size-4 accent-foreground"
+          className="size-5 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
         />
         Hasta la actualidad (hoy {hoy})
       </label>
@@ -604,7 +604,7 @@ export function FormularioCaptura({
     textoEstado = guardadoAt
       ? `Guardado ${formatDateTime(guardadoAt)}`
       : "Guardado";
-    claseEstado = "text-emerald-700";
+    claseEstado = "text-primary";
   } else if (estado === "error") {
     textoEstado = mensaje ?? "No se pudo guardar.";
     claseEstado = "text-destructive";
@@ -654,7 +654,7 @@ export function FormularioCaptura({
         </details>
       </div>
 
-      <section className="space-y-4 rounded-lg border p-4 sm:p-6">
+      <section className="space-y-4 rounded-xl border bg-card p-4 shadow-card sm:p-6">
         <h2 className="font-heading text-xl font-semibold">
           Datos de contacto
         </h2>
@@ -692,12 +692,12 @@ export function FormularioCaptura({
         </div>
 
         {!esArrendador ? (
-          <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 text-sm">
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border bg-muted/30 p-4 text-sm">
             <input
               type="checkbox"
               name="extranjero"
               defaultChecked={actor.extranjero}
-              className="mt-0.5 size-4 shrink-0 accent-foreground"
+              className="mt-0.5 size-5 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
             />
             <span>
               <span className="font-medium">
@@ -714,7 +714,7 @@ export function FormularioCaptura({
 
       {esArrendador ? (
         <>
-          <section className="space-y-4 rounded-lg border p-4 sm:p-6">
+          <section className="space-y-4 rounded-xl border bg-card p-4 shadow-card sm:p-6">
             <h2 className="font-heading text-xl font-semibold">
               Datos del arrendador
             </h2>
@@ -794,7 +794,7 @@ export function FormularioCaptura({
             </div>
           </section>
 
-          <section className="space-y-4 rounded-lg border p-4 sm:p-6">
+          <section className="space-y-4 rounded-xl border bg-card p-4 shadow-card sm:p-6">
             <h2 className="font-heading text-xl font-semibold">
               Datos del inmueble
             </h2>
@@ -815,7 +815,7 @@ export function FormularioCaptura({
                     ? String(expediente.monto_renta)
                     : ""
                 }
-                hint="Si lo actualizas, recalculamos el monto de la póliza con el tabulador."
+                hint="Si lo actualizas, recalculamos el monto de la póliza con el tabulador por rango de renta mensual (sin IVA)."
               />
               <CampoTextarea
                 id="datos_inmueble_direccion"
@@ -862,7 +862,7 @@ export function FormularioCaptura({
             </div>
           </section>
 
-          <section className="space-y-4 rounded-lg border p-4 sm:p-6">
+          <section className="space-y-4 rounded-xl border bg-card p-4 shadow-card sm:p-6">
             <h2 className="font-heading text-xl font-semibold">Otros datos</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <CampoMoneda
@@ -900,7 +900,7 @@ export function FormularioCaptura({
 
       {!esArrendador && esPersonaFisica ? (
         <>
-          <section className="space-y-4 rounded-lg border p-4 sm:p-6">
+          <section className="space-y-4 rounded-xl border bg-card p-4 shadow-card sm:p-6">
             <h2 className="font-heading text-xl font-semibold">
               Información general
             </h2>
@@ -989,7 +989,7 @@ export function FormularioCaptura({
             </div>
           </section>
 
-          <section className="space-y-4 rounded-lg border p-4 sm:p-6">
+          <section className="space-y-4 rounded-xl border bg-card p-4 shadow-card sm:p-6">
             <h2 className="font-heading text-xl font-semibold">
               Datos financieros
             </h2>
@@ -1061,7 +1061,7 @@ export function FormularioCaptura({
             </div>
           </section>
 
-          <section className="space-y-4 rounded-lg border p-4 sm:p-6">
+          <section className="space-y-4 rounded-xl border bg-card p-4 shadow-card sm:p-6">
             <h2 className="font-heading text-xl font-semibold">
               Referencias
             </h2>
@@ -1074,7 +1074,7 @@ export function FormularioCaptura({
               return (
                 <div
                   key={numero}
-                  className="space-y-3 rounded-lg border p-4"
+                  className="space-y-3 rounded-lg border bg-muted/30 p-4"
                 >
                   <h3 className="text-sm font-semibold">
                     Referencia {numero}
@@ -1113,7 +1113,7 @@ export function FormularioCaptura({
       ) : null}
 
       {!esArrendador && esMoral ? (
-        <section className="space-y-4 rounded-lg border p-4 sm:p-6">
+        <section className="space-y-4 rounded-xl border bg-card p-4 shadow-card sm:p-6">
           <h2 className="font-heading text-xl font-semibold">
             Información general
           </h2>
@@ -1151,10 +1151,10 @@ export function FormularioCaptura({
       ) : null}
 
       <p className="text-xs text-muted-foreground">
-        La carga de documentos estará disponible en el siguiente paso.
+        Después de guardar, sube tus documentos en la sección de abajo.
       </p>
 
-      <div className="sticky bottom-0 z-10 rounded-t-lg border bg-background/95 px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.04)] backdrop-blur">
+      <div className="sticky bottom-0 z-10 rounded-t-xl border border-b-0 bg-card/95 px-4 py-3 shadow-bar backdrop-blur">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p
             role="status"
@@ -1166,7 +1166,7 @@ export function FormularioCaptura({
           </p>
           <Button
             type="submit"
-            className="h-10 px-4"
+            className="px-5"
             disabled={estado === "saving"}
           >
             {estado === "saving" ? "Guardando…" : "Guardar cambios"}

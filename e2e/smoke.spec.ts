@@ -1,13 +1,16 @@
 import { expect, test } from "@playwright/test";
 
-test("la home muestra la fundación", async ({ page }) => {
+test("la home muestra la entrada al portal", async ({ page }) => {
   await page.goto("/");
 
   await expect(
-    page.getByRole("heading", { level: 1, name: "Raíz y Forma" }),
+    page.getByRole("heading", { level: 1, name: "Portal de expedientes" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Próximamente" }),
+    page.getByRole("link", { name: "Acceso al panel" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: "Raíz y Forma" }),
   ).toBeVisible();
 });
 

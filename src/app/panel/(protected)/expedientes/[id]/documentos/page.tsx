@@ -103,7 +103,7 @@ export default async function DocumentosExpedientePage({ params }: Props) {
       <div className="space-y-2">
         <Link
           href={`/panel/expedientes/${id}`}
-          className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+          className="text-sm font-medium text-primary underline underline-offset-4 hover:text-primary-hover"
         >
           ← {expediente.folio}
         </Link>
@@ -153,7 +153,7 @@ export default async function DocumentosExpedientePage({ params }: Props) {
           <section
             key={actor.id}
             data-actor-rol={actor.rol}
-            className="space-y-4 rounded-lg border p-4 sm:p-6"
+            className="space-y-4 rounded-xl border bg-card p-4 shadow-card sm:p-6"
             aria-labelledby={`docs-${actor.id}`}
           >
             <div className="space-y-1">
@@ -187,7 +187,7 @@ export default async function DocumentosExpedientePage({ params }: Props) {
                     <li
                       key={tipo.id}
                       data-documento-codigo={tipo.codigo}
-                      className="space-y-3 rounded-lg border p-4"
+                      className="space-y-3 rounded-lg border bg-muted/30 p-4"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="space-y-1">
@@ -212,7 +212,7 @@ export default async function DocumentosExpedientePage({ params }: Props) {
                           className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
                             documento
                               ? (estadoDocumentoBadgeClasses[estado] ?? "")
-                              : "bg-slate-100 text-slate-700"
+                              : "bg-status-neutral text-status-neutral-foreground"
                           }`}
                         >
                           {documento
@@ -233,7 +233,7 @@ export default async function DocumentosExpedientePage({ params }: Props) {
                           {documento.nota_revision ? (
                             <p
                               data-testid="nota-revision"
-                              className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+                              className="rounded-md border border-accent-foreground/20 bg-accent px-3 py-2 text-sm text-accent-foreground"
                             >
                               Nota: {documento.nota_revision}
                             </p>

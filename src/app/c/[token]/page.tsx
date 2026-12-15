@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import { headers } from "next/headers";
+import Image from "next/image";
 import { aplicaDocumento } from "@/lib/documentos";
 import { hashToken } from "@/lib/enlaces";
 import { fechaHoyCdmx } from "@/lib/fecha";
@@ -20,10 +21,16 @@ export const metadata: Metadata = {
 
 function EnlaceNoDisponible() {
   return (
-    <main className="flex min-h-svh flex-1 flex-col items-center justify-center gap-4 px-6 py-12 text-center">
-      <p className="text-xs font-medium uppercase tracking-[0.3em] text-muted-foreground">
-        Raíz y Forma
-      </p>
+    <main className="flex min-h-svh flex-1 flex-col items-center justify-center gap-5 px-6 py-12 text-center">
+      <div className="inline-flex rounded-2xl border border-border bg-card px-6 py-4 shadow-card">
+        <Image
+          src="/raiz-y-forma-logo.png"
+          alt="Raíz y Forma"
+          width={2814}
+          height={580}
+          className="h-auto w-[220px]"
+        />
+      </div>
       <h1 className="font-heading text-3xl font-semibold tracking-tight">
         Enlace no disponible
       </h1>
@@ -177,23 +184,31 @@ export default async function CapturaPage({
   });
 
   return (
-    <main className="flex min-h-svh flex-1 flex-col px-4 py-8 sm:px-6">
+    <main className="flex min-h-svh flex-1 flex-col px-4 py-8 sm:px-6 sm:py-12">
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8">
-        <header className="space-y-2 text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.3em] text-muted-foreground">
-            Raíz y Forma
-          </p>
-          <h1 className="font-heading text-3xl font-semibold tracking-tight">
-            Hola, {actor.nombre}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Expediente{" "}
-            <span className="font-medium text-foreground">
-              {expediente.folio}
-            </span>{" "}
-            · {rolTitulos[actor.rol] ?? actor.rol} ·{" "}
-            {tipoPersonaLabels[actor.tipo_persona] ?? actor.tipo_persona}
-          </p>
+        <header className="flex flex-col items-center gap-4 text-center">
+          <div className="inline-flex rounded-2xl border border-border bg-card px-6 py-4 shadow-card">
+            <Image
+              src="/raiz-y-forma-logo.png"
+              alt="Raíz y Forma"
+              width={2814}
+              height={580}
+              className="h-auto w-[220px]"
+            />
+          </div>
+          <div className="space-y-2">
+            <h1 className="font-heading text-3xl font-semibold tracking-tight">
+              Hola, {actor.nombre}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Expediente{" "}
+              <span className="font-medium text-foreground">
+                {expediente.folio}
+              </span>{" "}
+              · {rolTitulos[actor.rol] ?? actor.rol} ·{" "}
+              {tipoPersonaLabels[actor.tipo_persona] ?? actor.tipo_persona}
+            </p>
+          </div>
         </header>
 
         {actor.aviso_privacidad_aceptado_at ? (

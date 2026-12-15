@@ -36,13 +36,14 @@ export const estatusLabels: Record<string, string> = {
 };
 
 export const estatusBadgeClasses: Record<string, string> = {
-  recibiendo_informacion: "bg-slate-100 text-slate-800",
-  en_revision: "bg-amber-100 text-amber-800",
-  completo_por_aprobar: "bg-sky-100 text-sky-800",
-  listo_para_investigacion: "bg-indigo-100 text-indigo-800",
-  en_investigacion: "bg-violet-100 text-violet-800",
-  aprobado: "bg-emerald-100 text-emerald-800",
-  observado: "bg-red-100 text-red-800",
+  recibiendo_informacion: "bg-status-neutral text-status-neutral-foreground",
+  en_revision: "bg-status-warning text-status-warning-foreground",
+  completo_por_aprobar: "bg-status-info text-status-info-foreground",
+  listo_para_investigacion:
+    "bg-status-progress text-status-progress-foreground",
+  en_investigacion: "bg-status-progress text-status-progress-foreground",
+  aprobado: "bg-status-success text-status-success-foreground",
+  observado: "bg-status-danger text-status-danger-foreground",
 };
 
 export type EstatusContractual =
@@ -62,10 +63,10 @@ export const estatusContractualBadgeClasses: Record<
   EstatusContractual,
   string
 > = {
-  incompleta: "bg-slate-100 text-slate-800",
-  en_investigacion: "bg-violet-100 text-violet-800",
-  aprobada: "bg-emerald-100 text-emerald-800",
-  rechazada: "bg-red-100 text-red-800",
+  incompleta: "bg-status-neutral text-status-neutral-foreground",
+  en_investigacion: "bg-status-progress text-status-progress-foreground",
+  aprobada: "bg-status-success text-status-success-foreground",
+  rechazada: "bg-status-danger text-status-danger-foreground",
 };
 
 export const ESTATUS_CONTRACTUALES: Array<{

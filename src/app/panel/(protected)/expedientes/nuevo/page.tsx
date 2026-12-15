@@ -25,7 +25,7 @@ export default async function NuevoExpedientePage() {
       <div className="space-y-1">
         <Link
           href="/panel/expedientes"
-          className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+          className="text-sm font-medium text-primary underline underline-offset-4 hover:text-primary-hover"
         >
           ← Expedientes
         </Link>

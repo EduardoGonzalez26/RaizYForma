@@ -110,3 +110,18 @@
 - Catálogo: `predial_escritura` desactivado; nuevos documentos obligatorios `predial` y `escritura` para arrendador. Comprobantes de ingresos (PF y PM) en un solo archivo con recomendación visible de iLovePDF (`https://www.ilovepdf.com/merge_pdf`).
 - Verificación: lint, typecheck, Vitest 42/42, build y prueba real temporal en puerto 3100 (asesor, cónyuge dinámico, CLABE, moneda, fechas/duración, catálogo e iLovePDF). Datos temporales eliminados; los expedientes del usuario intactos.
 - Nota: los documentos combinados `predial_escritura` ya subidos dejan de mostrarse; hay que subir Predial y Escritura por separado.
+
+## 2026-12-15 — Respuestas del cliente: tabulador 2027
+
+- Rangos confirmados como intervalos `(min, max]`: `$0–$7,000`, `$7,000.01–$10,000`, etc.; no mostrar "Hasta".
+- Montos de la tabla sin IVA; no se suma 16%. Etiquetas de plataforma y ficha PDF actualizadas a "sin IVA".
+- Vigencia desde 2027-01-01 para pólizas nuevas y renovaciones; no se aclara en la plataforma.
+- Renta mensual en MXN confirmada.
+- Pendiente del cliente: tarifa para rentas mayores a $50,000 (la enviarán). Hasta entonces `calcular_monto_poliza` devuelve `null` y no se aplica el último renglón como fallback.
+- Microcopy: cambios de etiquetas "sin IVA" y rangos `(min, max]` sin "Hasta" solicitados en panel, ficha PDF y formularios; su aplicación no está verificada en este registro.
+
+## 2026-12-15 — Favicon e iconos de app con el símbolo de Raíz y Forma
+
+- Generados con sharp desde el símbolo del logo stacked (recorte superior, trim sobre blanco, centrado en cuadrado blanco con ~9% de margen, sin texto): `src/app/icon.png` (512x512), `src/app/apple-icon.png` (180x180) y `src/app/favicon.ico` multi-tamaño (16/32/48, PNG incrustado). No se tocó `layout.tsx`.
+- Verificación: `file` OK, lint, typecheck, Vitest 42/42, build; HTML servido incluye `/favicon.ico?...`, `/icon.png?...` y `/apple-icon.png?...` y los tres responden 200.
+- Nota: si el navegador conserva el favicon anterior, hacer recarga forzada o limpiar caché del sitio.

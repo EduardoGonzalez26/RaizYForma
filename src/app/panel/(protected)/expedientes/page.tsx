@@ -99,7 +99,7 @@ export default async function ExpedientesPage({ searchParams }: Props) {
 
       <form
         method="get"
-        className="flex flex-wrap items-end gap-3 rounded-lg border p-4"
+        className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4 shadow-card"
       >
         <div className="min-w-56 flex-1 space-y-2">
           <Label htmlFor="q">Buscar por folio</Label>
@@ -108,7 +108,6 @@ export default async function ExpedientesPage({ searchParams }: Props) {
             name="q"
             defaultValue={q}
             placeholder="Ej. RF-2026-0012"
-            className="h-10"
           />
         </div>
 
@@ -118,7 +117,7 @@ export default async function ExpedientesPage({ searchParams }: Props) {
             id="estatus"
             name="estatus"
             defaultValue={filtroEstatus ?? ""}
-            className="h-10 sm:w-52"
+            className="sm:w-52"
           >
             <option value="">Todos</option>
             {ESTATUS_CONTRACTUALES.map((opcion) => (
@@ -129,14 +128,14 @@ export default async function ExpedientesPage({ searchParams }: Props) {
           </Select>
         </div>
 
-        <Button type="submit" variant="outline" className="h-10">
+        <Button type="submit" variant="outline">
           Filtrar
         </Button>
 
         {hayFiltros ? (
           <Link
             href="/panel/expedientes"
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
+            className={buttonVariants({ variant: "ghost" })}
           >
             Limpiar
           </Link>
@@ -144,7 +143,7 @@ export default async function ExpedientesPage({ searchParams }: Props) {
       </form>
 
       {lista.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-10 text-center">
+        <div className="rounded-xl border border-dashed bg-card p-10 text-center">
           {hayFiltros ? (
             <>
               <p className="text-sm text-muted-foreground">
@@ -176,19 +175,25 @@ export default async function ExpedientesPage({ searchParams }: Props) {
           )}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
-          <table className="w-full min-w-[760px] text-left text-sm">
+        <div className="overflow-x-auto rounded-xl border bg-card shadow-card">
+          <table className="w-full text-left text-sm lg:min-w-[760px]">
             <thead className="border-b bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 font-medium">Folio</th>
-                <th className="px-4 py-3 font-medium">Inmueble</th>
-                <th className="px-4 py-3 font-medium">Póliza</th>
-                <th className="px-4 py-3 font-medium">Estatus contractual</th>
-                <th className="px-4 py-3 font-medium">Renta</th>
-                <th className="hidden px-4 py-3 font-medium lg:table-cell">
-                  Monto póliza
+                <th className="hidden px-4 py-3 font-medium sm:table-cell">
+                  Inmueble
                 </th>
-                <th className="hidden px-4 py-3 font-medium md:table-cell">
+                <th className="hidden px-4 py-3 font-medium sm:table-cell">
+                  Póliza
+                </th>
+                <th className="px-4 py-3 font-medium">Estatus contractual</th>
+                <th className="hidden px-4 py-3 font-medium lg:table-cell">
+                  Renta mensual
+                </th>
+                <th className="hidden px-4 py-3 font-medium xl:table-cell">
+                  Monto póliza (sin IVA)
+                </th>
+                <th className="hidden px-4 py-3 font-medium lg:table-cell">
                   Creado
                 </th>
               </tr>
@@ -207,16 +212,16 @@ export default async function ExpedientesPage({ searchParams }: Props) {
                     <td className="px-4 py-3 font-medium">
                       <Link
                         href={`/panel/expedientes/${expediente.id}`}
-                        className="underline-offset-4 hover:underline"
+                        className="text-primary underline underline-offset-4 hover:text-primary-hover"
                       >
                         {expediente.folio}
                       </Link>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="hidden px-4 py-3 sm:table-cell">
                       {tipoInmuebleLabels[expediente.tipo_inmueble] ??
                         expediente.tipo_inmueble}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="hidden px-4 py-3 sm:table-cell">
                       {tipoPolizaLabels[expediente.tipo_poliza] ??
                         expediente.tipo_poliza}
                     </td>
@@ -235,13 +240,13 @@ export default async function ExpedientesPage({ searchParams }: Props) {
                         </p>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="hidden px-4 py-3 lg:table-cell">
                       {formatCurrency(expediente.monto_renta)}
                     </td>
-                    <td className="hidden px-4 py-3 lg:table-cell">
+                    <td className="hidden px-4 py-3 xl:table-cell">
                       {formatCurrency(expediente.monto_poliza)}
                     </td>
-                    <td className="hidden px-4 py-3 md:table-cell">
+                    <td className="hidden px-4 py-3 lg:table-cell">
                       {formatDateOnly(expediente.created_at.slice(0, 10))}
                     </td>
                   </tr>

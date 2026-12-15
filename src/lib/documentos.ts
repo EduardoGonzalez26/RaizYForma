@@ -48,8 +48,8 @@ export const estadoDocumentoLabels: Record<string, string> = {
 };
 
 export const estadoDocumentoBadgeClasses: Record<string, string> = {
-  pendiente: "bg-slate-100 text-slate-800",
-  recibido: "bg-sky-100 text-sky-800",
-  por_corregir: "bg-amber-100 text-amber-800",
-  validado: "bg-emerald-100 text-emerald-800",
+  pendiente: "bg-status-neutral text-status-neutral-foreground",
+  recibido: "bg-status-info text-status-info-foreground",
+  por_corregir: "bg-status-warning text-status-warning-foreground",
+  validado: "bg-status-success text-status-success-foreground",
 };

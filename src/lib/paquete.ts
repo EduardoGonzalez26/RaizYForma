@@ -453,8 +453,8 @@ export async function crearFichaPdf(paquete: PaqueteData): Promise<Uint8Array> {
   );
   campo("Duración", `${expediente.duracion_meses} meses`);
   campo("Periodo de gracia", `${expediente.periodo_gracia_dias} días`);
-  campo("Renta mensual", formatCurrency(expediente.monto_renta));
-  campo("Monto de póliza", formatCurrency(expediente.monto_poliza));
+  campo("Renta mensual (MXN)", formatCurrency(expediente.monto_renta));
+  campo("Monto de póliza (sin IVA)", formatCurrency(expediente.monto_poliza));
   campo("Fecha de inicio", formatDateOnly(expediente.fecha_inicio));
   campo(
     "Fecha de terminación",

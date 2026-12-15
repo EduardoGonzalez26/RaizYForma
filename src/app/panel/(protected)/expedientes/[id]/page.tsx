@@ -117,7 +117,7 @@ export default async function ExpedientePage({ params }: Props) {
       <div className="space-y-2">
         <Link
           href="/panel/expedientes"
-          className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+          className="text-sm font-medium text-primary underline underline-offset-4 hover:text-primary-hover"
         >
           ← Expedientes
         </Link>
@@ -169,7 +169,7 @@ export default async function ExpedientePage({ params }: Props) {
       />
 
       <section
-        className="rounded-lg border p-4 sm:p-6"
+        className="rounded-xl border bg-card p-4 shadow-card sm:p-6"
         aria-labelledby="datos-expediente"
       >
         <h2
@@ -198,11 +198,11 @@ export default async function ExpedientePage({ params }: Props) {
             valor={`${expediente.periodo_gracia_dias} días`}
           />
           <Dato
-            label="Renta mensual"
+            label="Renta mensual (MXN)"
             valor={formatCurrency(expediente.monto_renta)}
           />
           <Dato
-            label="Monto de póliza"
+            label="Monto de póliza (sin IVA)"
             valor={formatCurrency(expediente.monto_poliza)}
           />
           <Dato
@@ -280,7 +280,7 @@ export default async function ExpedientePage({ params }: Props) {
               <section
                 key={actor.id}
                 data-actor-rol={actor.rol}
-                className="flex flex-col gap-4 rounded-lg border p-4"
+                className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-card"
                 aria-labelledby={`actor-${actor.id}`}
               >
                 <div className="space-y-1">
@@ -367,7 +367,7 @@ export default async function ExpedientePage({ params }: Props) {
             {historial.map((movimiento) => (
               <li
                 key={movimiento.id}
-                className="rounded-lg border p-4 text-sm"
+                className="rounded-xl border bg-card p-4 text-sm shadow-card"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-medium">

@@ -40,13 +40,13 @@ export function AceptarAvisoPrivacidad({ token }: { token: string }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-6 rounded-lg border p-4 sm:p-6"
+      className="space-y-6 rounded-xl border bg-card p-4 shadow-card sm:p-6"
     >
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="font-heading text-xl font-semibold">
           Aviso de privacidad
         </h2>
-        <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800">
+        <span className="rounded-full bg-status-warning px-2.5 py-1 text-xs font-medium text-status-warning-foreground">
           Versión preliminar
         </span>
       </div>
@@ -67,7 +67,7 @@ export function AceptarAvisoPrivacidad({ token }: { token: string }) {
           checked={aceptado}
           onChange={(event) => setAceptado(event.target.checked)}
           disabled={isPending}
-          className="mt-0.5 size-4 shrink-0 accent-foreground"
+          className="mt-0.5 size-5 shrink-0 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
         />
         <span>
           He leído y acepto el aviso de privacidad (versión{" "}
@@ -83,7 +83,7 @@ export function AceptarAvisoPrivacidad({ token }: { token: string }) {
 
       <Button
         type="submit"
-        className="h-10 w-full sm:w-auto"
+        className="w-full sm:w-auto"
         disabled={isPending}
       >
         {isPending ? "Procesando…" : "Aceptar y continuar"}

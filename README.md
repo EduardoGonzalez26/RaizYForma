@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# [Nombre del proyecto]
 
-## Getting Started
+> Estado: Borrador | Versión: 0.1 | Owner: [COMPLETAR]
 
-First, run the development server:
+## 1. Descripción
+[COMPLETAR: qué es, qué problema resuelve y para quién.]
 
+- Demo: [COMPLETAR]
+- Estado: [Prototipo | MVP | Producción]
+
+## 2. Features
+- [COMPLETAR]
+- [COMPLETAR]
+
+## 3. Stack
+| Capa | Tecnología |
+|---|---|
+| Frontend | [COMPLETAR] |
+| Backend | [COMPLETAR] |
+| Base de datos | [COMPLETAR] |
+| Auth | [COMPLETAR] |
+| Testing | [COMPLETAR] |
+
+## 4. Requisitos previos
+- Node.js `[versión]` · gestor `[npm/pnpm/yarn/bun]`
+- Base de datos: [COMPLETAR]
+- Variables de entorno configuradas.
+
+## 5. Quick start
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone [URL]
+cd [PROYECTO]
+[INSTALAR]
+cp .env.example .env   # editar valores locales
+[PREPARAR_BD]
+[DEV]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+App disponible en `[http://localhost:XXXX]`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 6. Scripts
+| Comando | Descripción |
+|---|---|
+| `[COMPLETAR]` | Instalar |
+| `[COMPLETAR]` | Desarrollo |
+| `[COMPLETAR]` | Build |
+| `[COMPLETAR]` | Tests |
+| `[COMPLETAR]` | Lint |
+| `[COMPLETAR]` | Typecheck |
+| `npx playwright test` | E2E |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 7. Estructura
+```text
+src/        # app, components, lib, server, types
+tests/      # unit, integration, e2e
+docs/       # specs y MEMORY.md
+```
 
-## Learn More
+## 8. Variables de entorno
+| Variable | Descripción | Requerida | Ejemplo |
+|---|---|---|---|
+| `[VARIABLE]` | [COMPLETAR] | Sí/No | `[ficticio]` |
 
-To learn more about Next.js, take a look at the following resources:
+- Nunca commitear `.env`; mantener `.env.example`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 9. Testing
+```bash
+[COMANDO_TESTS]
+npx playwright test
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 10. Despliegue
+| Entorno | URL | Notas |
+|---|---|---|
+| Staging | [COMPLETAR] | [COMPLETAR] |
+| Producción | [COMPLETAR] | [COMPLETAR] |
 
-## Deploy on Vercel
+- CI/CD: [COMPLETAR] · Rollback: [COMPLETAR] · Migraciones: [COMPLETAR]
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 11. Documentación
+| Documento | Propósito |
+|---|---|
+| `PRD.md` | Producto y alcance |
+| `AGENTS.md` | Contrato del agente |
+| `ARCHITECTURE.md` | Arquitectura y APIs |
+| `DESIGN_SYSTEM.md` | UI y tokens |
+| `CODE_STYLE.md` | Convenciones |
+| `TESTING.md` | Pruebas |
+| `SECURITY.md` | Seguridad |
+| `docs/MEMORY.md` | Estado entre sesiones |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 12. Contribución
+1. Leer `AGENTS.md` y `CODE_STYLE.md`.
+2. Rama `feat/` o `fix/`. 3. Cambio mínimo. 4. Tests + lint + typecheck.
+5. PR con evidencia, riesgos y próximo paso.
+
+## 13. Licencia
+[COMPLETAR]

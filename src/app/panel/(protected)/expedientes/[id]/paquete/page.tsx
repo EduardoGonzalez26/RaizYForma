@@ -67,7 +67,7 @@ export default async function PaqueteExpedientePage({ params }: Props) {
       <div className="space-y-2">
         <Link
           href={`/panel/expedientes/${id}`}
-          className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+          className="text-sm font-medium text-primary underline underline-offset-4 hover:text-primary-hover"
         >
           ← {expediente.folio}
         </Link>
@@ -91,7 +91,7 @@ export default async function PaqueteExpedientePage({ params }: Props) {
         </p>
       </div>
 
-      <section className="space-y-4 rounded-lg border p-4 sm:p-6">
+      <section className="space-y-4 rounded-xl border bg-card p-4 shadow-card sm:p-6">
         <h2 className="font-heading text-xl font-semibold">
           Contenido del paquete
         </h2>

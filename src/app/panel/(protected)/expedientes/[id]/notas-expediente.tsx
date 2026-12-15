@@ -41,7 +41,7 @@ export function NotasExpediente({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-3 rounded-lg border p-4 sm:p-6"
+      className="space-y-3 rounded-xl border bg-card p-4 shadow-card sm:p-6"
     >
       <div className="space-y-1">
         <h2 className="font-heading text-xl font-semibold">Notas internas</h2>
@@ -71,7 +71,7 @@ export function NotasExpediente({
           {isPending ? "Guardando…" : "Guardar notas"}
         </Button>
         {guardado ? (
-          <span className="text-xs text-emerald-700">Notas guardadas.</span>
+          <span className="text-xs text-primary">Notas guardadas.</span>
         ) : null}
         {error ? (
           <span role="alert" className="text-xs text-destructive">

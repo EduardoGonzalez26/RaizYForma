@@ -65,8 +65,18 @@ export const estatusContractualBadgeClasses: Record<
 > = {
   incompleta: "bg-status-neutral text-status-neutral-foreground",
   en_investigacion: "bg-status-progress text-status-progress-foreground",
-  aprobada: "bg-status-success text-status-success-foreground",
+  aprobada: "bg-status-approved text-status-approved-foreground",
   rechazada: "bg-status-danger text-status-danger-foreground",
+};
+
+export const estatusDotClasses: Record<string, string> = {
+  recibiendo_informacion: "bg-status-neutral-foreground",
+  en_revision: "bg-status-warning-foreground",
+  completo_por_aprobar: "bg-status-info-foreground",
+  listo_para_investigacion: "bg-status-progress-foreground",
+  en_investigacion: "bg-status-progress-foreground",
+  aprobado: "bg-status-approved-foreground",
+  observado: "bg-status-danger-foreground",
 };
 
 export const ESTATUS_CONTRACTUALES: Array<{

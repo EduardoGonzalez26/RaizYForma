@@ -125,3 +125,73 @@
 - Generados con sharp desde el símbolo del logo stacked (recorte superior, trim sobre blanco, centrado en cuadrado blanco con ~9% de margen, sin texto): `src/app/icon.png` (512x512), `src/app/apple-icon.png` (180x180) y `src/app/favicon.ico` multi-tamaño (16/32/48, PNG incrustado). No se tocó `layout.tsx`.
 - Verificación: `file` OK, lint, typecheck, Vitest 42/42, build; HTML servido incluye `/favicon.ico?...`, `/icon.png?...` y `/apple-icon.png?...` y los tres responden 200.
 - Nota: si el navegador conserva el favicon anterior, hacer recarga forzada o limpiar caché del sitio.
+
+## 2026-12-15 — Mejoras UX/UI del listado de expedientes
+
+- Layout protegido sin barra lateral: header max-w-7xl con nav horizontal "Expedientes", CTA único sólido "Nuevo expediente" y menú de perfil accesible (Escape/click fuera, avatar con iniciales, identidad sin duplicar correo y logout con Server Action existente).
+- Listado server-side ampliado: búsqueda por folio, nombre de actores, dirección del arrendador (`datos->>inmueble_direccion`) y asesor; KPI reales (Total + 4 contractuales) con count head solo por `q`; orden por folio/renta/creado, paginación de 10 y clamp de página fuera de rango.
+- UX: búsqueda con debounce 300 ms + Enter, limpieza con ×, filtros sin submit, tarjetas KPI clicables con estado activo suave, tabla operativa con fila clicable (link "Ver" estirado), tarjetas móviles, badges contractuales suaves AA (token `--status-approved`) y estatus interno con punto de color.
+- Estados: vacío real vs. vacío por filtros, `loading.tsx` y skeleton en resultados con `aria-busy`/sr-only durante transiciones de URL con `useOptimistic` + `useTransition`.
+- Helpers puros y pruebas en `src/lib/expedientes-listado.ts` / `.test.ts`; prueba de componente en `expedientes-vista.test.tsx`.
+- Pendiente/limitación: la dirección del inmueble solo existe si el arrendador la capturó en el portal; si falta se muestra "Propietario: <nombre>" o "Sin dirección registrada". Búsqueda JSON y `.or()` no se probaron contra Supabase real en esta sesión (solo build/lint/typecheck/Vitest/Playwright smoke).
+
+## 2026-12-15 — Mejoras UX/UI del alta de expediente
+
+- Header: CTA "Nuevo expediente" oculto solo en `/panel/expedientes/nuevo` con cliente `cta-nuevo-expediente.tsx` + `usePathname` dentro de Suspense; layout conserva auth.
+- Alta: encabezado movido al cliente para proteger "← Expedientes" y "Cancelar" con confirmación si hay cambios, `beforeunload` mientras dirty y guard desactivado en success.
+- Formulario: validación cliente con `parseExpedienteFormData` + `mapearErroresZod` (más asesor_nombre requerido si aplica), errores inline con `aria-invalid`/`aria-describedby`, foco/scroll al primer campo inválido en orden DOM, bloques de asesor y notas separados, labels "(opcional)" y placeholders realistas.
+- Cotizador en vivo (tercera columna de Datos del expediente): Server Action `nuevo/cotizador-actions.ts` valida personal activo/argumentos, llama RPC `cotizar_poliza` y si la función no existe (PGRST202) usa fallback a `calcular_monto_poliza` solo con monto. Debounce 300 ms, descarte de respuestas obsoletas y estados de carga/mensaje/sin tarifa/resultado con rango y vigencia.
+- Fecha de terminación autocálculo con `sumarMeses` (UTC, fin de mes/bisiesto) y modo manual respetado; tres actores con tarjetas consistentes, etiquetas dinámicas física/moral, avisos no bloqueantes de correo/celular duplicados y barra sticky inferior con resumen + spinner.
+- Helpers puros en `src/lib/expedientes-form.ts` con pruebas (`sumarMeses`, duplicados, mapeo Zod, rango, fechas, fallback RPC) y prueba de `MoneyInput`.
+- Verificación: lint, typecheck, Vitest 81/81, build y Playwright smoke 5/5 en verde.
+- Limitación: la migración `20261215120000_cotizar_poliza.sql` aún no está aplicada en Supabase remoto; el cotizador funciona con el fallback `calcular_monto_poliza` (sin rango ni vigencia) hasta aplicarla.
+
+## 2026-12-15 — Mejoras UX/UI del detalle del expediente
+
+- Header: acciones "Revisar documentos" (secundaria enfatizada con contador real de documentos recibidos/subidos) y "Paquete" con iconos; badges contractual/interno y datos base intactos.
+- Progreso del expediente (`progreso-expediente.tsx` + `stepper-expediente.tsx`): stepper editorial de 6 fases reales (01–06) con `observado` como excepción en nodo final "Observado" (no "Aprobado"), conectores animados con CSS y respeto a `prefers-reduced-motion`, microdescripción por estatus reutilizada y franja de 3 actores con barra/hitos.
+- Avance de actores (`src/lib/progreso-actores.ts`): 3 hitos reales (aviso aceptado, `datos` con claves, documentos obligatorios aplicables vía `aplicaDocumento` en `recibido`/`validado`); estados Completado/En captura/Pendiente, contempla actores faltantes y documentos `por_corregir`.
+- Acciones: "Recalcular" ghost con loading en esquina superior; controles manuales, nota opcional y transiciones reales conservados en pie de la tarjeta.
+- Actores: badge de estado, checklist compacto, último correo con alerta resumida y `<details>` técnico (`src/lib/correo-errores.ts`), enlaces con confirmación modal accesible antes de regenerar/revocar, jerarquía outline/secondary y panel de URL de un solo uso sin persistencia.
+- Datos/notas/historial: montos destacados, grid equilibrado, notas con baseline/dirty y feedback sin duplicar label, timeline vertical con usuario/sistema y `<time>`.
+- Verificación: lint, typecheck, Vitest 108/108 (27 nuevos), build y Playwright smoke 5/5 en verde.
+
+## 2026-12-15 — Mejoras UX/UI del portal /c/[token]
+
+- Wrapper cliente `portal-actor.tsx`: stepper sticky de 3 etapas (Aviso, Tus datos, Documentos) con bloqueo antes de aceptar, conteo live de obligatorios y scroll suave a `#tus-datos`/`#documentos` (respeta reduced motion); banner de cierre con texto exacto y variante para expediente aprobado.
+- Header: se quitó la duplicación de rol/tipo/folio dentro de "Tus datos" y se agregó candado "Enlace personal y seguro".
+- Aviso de privacidad: resumen visual de 3 puntos, cláusulas con encabezados en negrita (parser en `aviso-privacidad.ts` sin alterar textos), versión discreta, casilla en label con foco visible y botón deshabilitado real hasta marcar; carga "Registrando aceptación...".
+- Tus datos: indicador de autoguardado con icono/rol status ("Guardado a las HH:MM" en CDMX), botón coherente (Guardar cambios/Guardar ahora), Reintentar en error, "Continuar a Documentos ↓"; mantenimiento reordenado y monto deshabilitado con hidden `""` en payload; CLABE con contador y validación onBlur bloqueando guardado mientras hay error; RFC en mayúsculas con placeholder; teléfonos con placeholder; textareas más bajas; aviso colapsable compacto; "Otros datos" renombrado a "Información adicional (opcional)" (se conservan campos: sí aplican al propietario y son opcionales).
+- Documentos: barra de progreso de obligatorios, pistas nuevas para `ine_pasaporte` y `escritura`, dropzone accesible con drag & drop, confirmación modal antes de reemplazar, tarjeta con icono/truncado, modal de vista previa PDF/imagen, validación cliente de tamaño/formato/MIME, barra indeterminada + éxito inmediato y refresh.
+- Helpers puros en `src/lib/portal-captura.ts` y `aviso-privacidad.ts` con pruebas (`portal-captura.test.ts`, `aviso-privacidad.test.ts`). Sin cambios en backend/actions/validaciones/migraciones.
+- Verificación: lint, typecheck, Vitest 128/128, build y Playwright smoke 5/5 en verde.
+
+## 2026-12-15 — Sección Tabulador: consulta, búsqueda y edición admin
+
+- Ruta `/panel/tabulador` en el layout protegido (personal activo); nav horizontal con `nav-panel.tsx` (`usePathname`) y enlaces Expedientes/Tabulador, sin `aria-current` fijo.
+- Vista server (`page.tsx`) lee `tabulador_poliza` completa (sin filtrar por fecha actual; aplica vigencia 2027), agrupa en 4 bloques (Habitacional/Comercial × Básica/Plus), tabla en desktop y tarjetas en móvil. Rangos `(min, max]` como `$0.00–$7,000.00` / `$7,000.01–$10,000.00` sin "Hasta"; montos sin IVA.
+- Buscador `?q=` con debounce 300 ms + Enter y filtros `inmueble`/`poliza` en URL (compartible). Coincide por texto sin acentos (tipo, póliza, vigencia) y por número: renta dentro del rango `(min, max]` o monto exacto. Sin resultados con "Limpiar búsqueda y filtros".
+- Edición solo `admin`: Server Action `actualizarTarifa` valida sesión, perfil activo, rol admin, datos (rango máx > mín, montos ≥ 0, fechas ISO, hasta ≥ desde), traslapes de rango y vigencia (el unique de BD solo bloquea duplicados exactos), actualiza con cliente de sesión (RLS `is_admin()`), audita `actualizar_tabulador` con antes/después y llama `revalidatePath`. Operador ve solo lectura. Sin alta/baja ni exportación (fuera de alcance).
+- Helpers puros en `src/lib/tabulador.ts` (normalización, formato, filtro, agrupación, validación, parseo de formulario, traslapes, mapeo de errores) + `acciones.test.ts` con Supabase mockeado. Spec en `docs/specs/tabulador-vista.md`.
+- Verificación 2026-12-15: lint, typecheck, Vitest 161/161 (23 archivos), build (ruta `/panel/tabulador` dinámica) y Playwright 6/6 en verde.
+- Limitación/riesgo: edición real contra Supabase con sesión admin no se probó en esta sesión (solo mocks y smoke sin sesión). `formatearRangoRenta` del cotizador sigue usando "hasta" (microcopy pendiente fuera de este alcance).
+
+## 2026-12-15 — Revisión de documentos y paquete de investigación (UX + carga manual admin)
+
+- Paso 0: no existía carga manual desde panel; se creó la Server Action `subirDocumentoManual` en `documentos/actions.ts`, protegida por sesión + perfil activo + rol `admin`, replicando la lógica del portal (`detectarTipoArchivo`, 10 MB, bucket `documentos`, ruta `expediente/actor/codigo/uuid.ext`, 1 registro por actor+tipo, actualización en reemplazo conservando archivo anterior, auditoría `subir_documento_manual`/`reemplazar_documento_manual` con `origen: "carga_manual_admin"`, recálculo de estatus y bloqueo en expediente aprobado).
+- Revisión `/panel/expedientes/[id]/documentos`: `page.tsx` ahora arma el checklist con `construirActorRevision` y lo pasa a `documentos-revision.tsx`. Encabezado con subtítulo "Revisión y validación de documentos por actor." y botón "Ir a Paquete →". Barra compacta con progreso de obligatorios y filtros clicables por estatus y actor (con conteos), ocultando requisitos que no coinciden y estado vacío con "Ver todos".
+- Filas: documentos cargados con ícono PDF/imagen, nombre truncado con `title`, peso/fecha `tabular-nums`, badge de estado, chips de motivos frecuentes en `Nota para el actor` (inline y visor); requisitos sin archivo en fila compacta y discreta. Descripciones limpiadas por `descripcionDocumentoVisible` (quita "(pendiente de confirmar)" y oculta la nota de propiedad en garantía fuera de fiador) en panel, portal y datos/ficha del paquete.
+- Visor integrado (`visor-revision.tsx`): modal amplio con vista previa PDF embebida o imagen con zoom 100–200%, "Abrir en nueva pestaña", panel lateral con actor/requisito/metadatos/estatus, `Validar`, `Por corregir` con nota y chips, y navegación `Anterior` / `Siguiente por revisar` entre documentos cargados.
+- Carga manual (admin): menú `⋯` discreto por requisito con "Carga manual (excepción)" / "Reemplazar manualmente (excepción)", modal compacto con aviso de uso excepcional y selector validado en cliente/servidor. Operador no ve el menú.
+- Paquete `/panel/expedientes/[id]/paquete`: banner ámbar/verde según estado real de documentos con enlace a Revisar documentos; manifiesto visual con `ficha.pdf`, documentos agrupados por actor con badges suaves (`Validado`, `Sin validar`, `Por corregir`) y faltantes "No se incluye — sin archivo"; bloque colapsable de archivos técnicos (`datos.json`, `historial_estatus.json`); botón "Revisar documentos" junto a la descarga y eliminado "Volver al expediente". `DescargarPaqueteBoton` descarga vía fetch/blob con estado "Generando paquete ZIP..." y errores claros; Route Handler del ZIP intacto (solo descripción saneada).
+- Helpers nuevos en `src/lib/revision-documentos.ts` + `src/lib/documentos.ts`; pruebas nuevas: helpers, `documentos-revision.test.tsx`, `documentos/actions.test.ts`, `descargar-paquete.test.tsx`.
+- Verificación 2026-12-15: lint, typecheck, Vitest 194/194 (27 archivos), build y Playwright 6/6 en verde.
+- Limitación: carga manual y visor no se probaron contra Supabase real con sesión (cubiertos con mocks/componentes); la limpieza de copy es en runtime, el catálogo en BD conserva las descripciones antiguas.
+
+## 2026-12-15 — Rediseño UX del tabulador + sistema global de loaders en 3 capas
+
+- Tabulador: pestañas Habitacional/Comercial/Todos (default Habitacional, URL `inmueble=comercial|todos`, habitacional omitido, `q` preservado); comparativa Básica/Plus por rango con tabla desktop y tarjetas móvil; fallback de dos listas por póliza si los rangos difieren; vigencia general por sección con excepciones por celda; nota única "Montos en MXN sin IVA · Rangos (mín, máx]"; edición admin en modal accesible con título contextual, nota de alcance, mismas validaciones/payload, `router.refresh()` y toast.
+- Simulador: `interpretarConsultaTabulador` distingue monto de texto (año 1900–2100 sin formato = vigencia); monto no filtra filas del servidor, resalta rangos `(min, max]` y muestra resumen Básica/Plus + IVA 16% solo referencia; sin coincidencia muestra aviso. Server Action `tabulador/actions.ts` y validaciones intactas.
+- Loaders: capa 1 `TopNavigationLoader` en root layout (Suspense, barra 3px primary, decisión pura `debeMostrarLoaderNavegacion`, seguridad 9s, popstate, status sr-only); capa 2 primitiva `Skeleton` cálida con shimmer CSS + `loading.tsx` para expedientes (actualizado), nuevo, [id], documentos, paquete y tabulador; capa 3 `BrandLoader` reutilizable con isotipo real `public/raiz-y-forma-isotipo.png` (generado con sharp desde el logo stacked, fondo transparente), anillo SVG primary y `delayMs` 150 ms; usado en `app/loading.tsx` y `c/[token]/loading.tsx`.
+- Spec actualizada: `docs/specs/tabulador-vista.md` (no existía `docs/specs/tabulador.md`).
+- Verificación 2026-12-15: lint, typecheck, Vitest 228/228 (29 archivos), build (Cache Components/Partial Prefetching) y Playwright smoke 6/6 en verde. No se probó visualmente el tabulador con sesión admin real (cubierto con mocks/componentes).

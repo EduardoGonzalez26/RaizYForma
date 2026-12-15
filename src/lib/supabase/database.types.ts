@@ -231,6 +231,11 @@ isOneToOne: false
 "calcular_monto_poliza":
 { Args: { "p_fecha"?: string,"p_monto_renta": number,"p_tipo_inmueble": Database["public"]['Enums']["tipo_inmueble"],"p_tipo_poliza": Database["public"]['Enums']["tipo_poliza"] }; Returns: number
                            },
+"cotizar_poliza":
+{ Args: { "p_fecha"?: string,"p_monto_renta": number,"p_tipo_inmueble": Database["public"]['Enums']["tipo_inmueble"],"p_tipo_poliza": Database["public"]['Enums']["tipo_poliza"] }; Returns: {
+              "monto_poliza": number,"rango_renta_max": number | null,"rango_renta_min": number,"vigente_desde": string,"vigente_hasta": string | null
+            }[]
+                           },
 "cambiar_estatus_expediente":
 { Args: { "p_expediente_id": string,"p_nota"?: string,"p_nuevo_estatus": string }; Returns: string
                            },

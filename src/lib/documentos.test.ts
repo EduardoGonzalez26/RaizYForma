@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { aplicaDocumento, type TipoDocumentoAplicable } from "./documentos";
+import {
+  aplicaDocumento,
+  descripcionDocumentoVisible,
+  type TipoDocumentoAplicable,
+} from "./documentos";
 
 const baseTipo: TipoDocumentoAplicable = {
   id: "t1",
@@ -75,5 +79,40 @@ describe("aplicaDocumento", () => {
         { rol: "arrendador", tipo_persona: "fisica", extranjero: false },
       ),
     ).toBe(false);
+  });
+});
+
+describe("descripcionDocumentoVisible", () => {
+  const comprobante =
+    "Sube un solo archivo con todos los recibos de nómina y estados de cuenta que comprueben los ingresos de los últimos 3 meses. Para fiador puede sustituirse por propiedad en garantía (pendiente de confirmar).";
+
+  it("quita la nota interna de desarrollo", () => {
+    expect(
+      descripcionDocumentoVisible(
+        "Alternativa al comprobante de ingresos para fiador (pendiente de confirmar).",
+        "fiador",
+      ),
+    ).toBe("Alternativa al comprobante de ingresos para fiador.");
+
+    expect(descripcionDocumentoVisible(comprobante, "fiador")).toBe(
+      "Sube un solo archivo con todos los recibos de nómina y estados de cuenta que comprueben los ingresos de los últimos 3 meses. Para fiador puede sustituirse por propiedad en garantía.",
+    );
+  });
+
+  it("oculta la nota de fiador a roles distintos de fiador", () => {
+    expect(descripcionDocumentoVisible(comprobante, "inquilino")).toBe(
+      "Sube un solo archivo con todos los recibos de nómina y estados de cuenta que comprueben los ingresos de los últimos 3 meses.",
+    );
+    expect(descripcionDocumentoVisible(comprobante, "arrendador")).not.toContain(
+      "fiador",
+    );
+    expect(descripcionDocumentoVisible(comprobante, "inquilino")).not.toContain(
+      "pendiente de confirmar",
+    );
+  });
+
+  it("devuelve null con descripciones vacías", () => {
+    expect(descripcionDocumentoVisible(null)).toBeNull();
+    expect(descripcionDocumentoVisible("")).toBeNull();
   });
 });

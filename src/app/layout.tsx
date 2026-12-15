@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { TopNavigationLoader } from "@/components/loaders/top-navigation-loader";
 import "./globals.css";
 
 const fuenteTitulos = localFont({
@@ -64,7 +65,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="es"
       className={`${fuenteTitulos.variable} ${fuenteTexto.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <Suspense fallback={null}>
+          <TopNavigationLoader />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }

@@ -1,22 +1,24 @@
 "use client";
 
+import { Eye } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 import { revisarDocumento } from "../../actions";
+import { NotaCorreccion } from "./nota-correccion";
 
 export function RevisionDocumento({
   documentoId,
   estado,
   notaRevision,
   urlFirmada,
+  onVerArchivo,
 }: {
   documentoId: string;
   estado: string;
   notaRevision: string | null;
   urlFirmada: string | null;
+  onVerArchivo: () => void;
 }) {
   const router = useRouter();
   const [mostrarNota, setMostrarNota] = useState(false);
@@ -53,16 +55,17 @@ export function RevisionDocumento({
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
-        {urlFirmada ? (
-          <a
-            href={urlFirmada}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            Ver archivo
-          </a>
-        ) : null}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={onVerArchivo}
+          disabled={isPending}
+          title={!urlFirmada ? "Vista previa no disponible" : undefined}
+        >
+          <Eye className="size-3.5" aria-hidden="true" />
+          Ver archivo
+        </Button>
         {estado !== "validado" ? (
           <Button type="button" size="sm" onClick={validar} disabled={isPending}>
             {isPending ? "Guardando…" : "Validar"}
@@ -81,15 +84,11 @@ export function RevisionDocumento({
 
       {mostrarNota ? (
         <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
-          <Label htmlFor={`nota_${documentoId}`}>Nota para el actor</Label>
-          <Textarea
+          <NotaCorreccion
             id={`nota_${documentoId}`}
             value={nota}
-            onChange={(event) => setNota(event.target.value)}
-            maxLength={500}
-            rows={2}
-            placeholder="Indica qué debe corregir el actor (opcional)"
-            className="text-base md:text-sm"
+            onChange={setNota}
+            disabled={isPending}
           />
           <div className="flex flex-wrap gap-2">
             <Button

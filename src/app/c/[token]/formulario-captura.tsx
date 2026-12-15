@@ -1,9 +1,20 @@
 "use client";
 
+import { cn } from "cn";
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronDown,
+  Loader2,
+  RotateCcw,
+  Save,
+  type LucideIcon,
+} from "lucide-react";
 import {
   useEffect,
   useRef,
   useState,
+  type ChangeEvent,
   type FormEvent,
   type InputHTMLAttributes,
 } from "react";
@@ -13,41 +24,25 @@ import { Label } from "@/components/ui/label";
 import { MoneyInput } from "@/components/ui/money-input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  AVISO_PRIVACIDAD_PARRAFOS,
-  AVISO_PRIVACIDAD_VERSION,
-} from "@/lib/aviso-privacidad";
+import { AVISO_PRIVACIDAD_VERSION } from "@/lib/aviso-privacidad";
 import { datoReferencias, datoTexto } from "@/lib/captura-datos";
 import { formatearClabe, limpiarClabe } from "@/lib/cuenta";
 import { calcularDuracion } from "@/lib/fecha";
-import { formatDateTime, rolTitulos, tipoPersonaLabels } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import { limpiarMoneda } from "@/lib/moneda";
+import {
+  evaluarObligatoriosCaptura,
+  formatHoraPortal,
+  type EstadoFormularioPortal,
+} from "@/lib/portal-captura";
 import {
   validarCaptura,
   type CapturaPayloadInput,
-  type RolCaptura,
-  type TipoPersonaCaptura,
 } from "@/lib/validations/captura";
 import { guardarCaptura } from "./actions";
-
-type ActorPortal = {
-  nombre: string;
-  celular: string | null;
-  correo: string | null;
-  rol: RolCaptura;
-  tipo_persona: TipoPersonaCaptura;
-  datos: unknown;
-  extranjero: boolean;
-  aviso_privacidad_aceptado_at: string | null;
-  aviso_privacidad_version: string | null;
-};
-
-type ExpedientePortal = {
-  folio: string;
-  tipo_inmueble: "habitacional" | "comercial";
-  monto_renta: number | null;
-  fecha_inicio: string | null;
-};
+import { AvisoParrafos } from "./aviso-parrafos";
+import type { ActorPortal, ExpedientePortal } from "./portal-tipos";
+import { scrollASeccion } from "./scroll-seccion";
 
 type Opcion = { value: string; label: string };
 
@@ -104,6 +99,7 @@ type CampoTextoProps = {
   step?: number | string;
   inputMode?: InputHTMLAttributes<HTMLInputElement>["inputMode"];
   autoComplete?: string;
+  mayusculas?: boolean;
 };
 
 function CampoTexto({
@@ -121,7 +117,13 @@ function CampoTexto({
   step,
   inputMode,
   autoComplete,
+  mayusculas = false,
 }: CampoTextoProps) {
+  const [valor, setValor] = useState(() =>
+    mayusculas ? defaultValue.toUpperCase() : defaultValue,
+  );
+  const hintId = `${id}-hint`;
+
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>
@@ -132,7 +134,6 @@ function CampoTexto({
         id={id}
         name={name}
         type={type}
-        defaultValue={defaultValue}
         required={required}
         placeholder={placeholder}
         maxLength={maxLength}
@@ -141,9 +142,22 @@ function CampoTexto({
         step={step}
         inputMode={inputMode}
         autoComplete={autoComplete}
+        aria-describedby={hint ? hintId : undefined}
         className="text-base md:text-sm"
+        {...(mayusculas
+          ? {
+              value: valor,
+              autoCapitalize: "characters",
+              onChange: (event: ChangeEvent<HTMLInputElement>) =>
+                setValor(event.target.value.toUpperCase()),
+            }
+          : { defaultValue })}
       />
-      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      {hint ? (
+        <p id={hintId} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -209,6 +223,8 @@ function CampoTextarea({
   hint?: string;
   maxLength?: number;
 }) {
+  const hintId = `${id}-hint`;
+
   return (
     <div className="space-y-2 sm:col-span-2">
       <Label htmlFor={id}>{label}</Label>
@@ -218,10 +234,15 @@ function CampoTextarea({
         defaultValue={defaultValue}
         placeholder={placeholder}
         maxLength={maxLength}
-        rows={3}
-        className="min-h-24 text-base md:text-sm"
+        rows={2}
+        aria-describedby={hint ? hintId : undefined}
+        className="min-h-16 text-base md:text-sm"
       />
-      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      {hint ? (
+        <p id={hintId} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -233,6 +254,7 @@ function CampoMoneda({
   defaultValue = "",
   hint,
   placeholder,
+  disabled = false,
 }: {
   id: string;
   name: string;
@@ -240,18 +262,29 @@ function CampoMoneda({
   defaultValue?: string;
   hint?: string;
   placeholder?: string;
+  disabled?: boolean;
 }) {
+  const hintId = `${id}-hint`;
+
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id} className={disabled ? "opacity-60" : undefined}>
+        {label}
+      </Label>
       <MoneyInput
         id={id}
         name={name}
         defaultValue={defaultValue}
         placeholder={placeholder}
-        className="text-base md:text-sm"
+        disabled={disabled}
+        aria-describedby={hint ? hintId : undefined}
+        className="text-base tabular-nums md:text-sm"
       />
-      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      {hint ? (
+        <p id={hintId} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -262,14 +295,43 @@ function CampoClabe({
   label,
   defaultValue = "",
   hint,
+  onValidezChange,
 }: {
   id: string;
   name: string;
   label: string;
   defaultValue?: string;
   hint?: string;
+  onValidezChange?: (invalida: boolean) => void;
 }) {
   const [valor, setValor] = useState(() => formatearClabe(defaultValue));
+  const [error, setError] = useState<string | null>(null);
+  const digitos = limpiarClabe(valor).length;
+  const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
+
+  function validarEnBlur(valorActual: string) {
+    const cantidad = limpiarClabe(valorActual).length;
+    const invalida = cantidad > 0 && cantidad !== 18;
+    setError(invalida ? "La CLABE debe tener 18 dígitos." : null);
+    onValidezChange?.(invalida);
+  }
+
+  function manejarCambio(event: ChangeEvent<HTMLInputElement>) {
+    const siguiente = formatearClabe(event.target.value);
+    setValor(siguiente);
+    const cantidad = limpiarClabe(siguiente).length;
+
+    if (error && (cantidad === 0 || cantidad === 18)) {
+      setError(null);
+      onValidezChange?.(false);
+    }
+  }
+
+  const descritoPor =
+    [hint ? hintId : null, error ? errorId : null]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   return (
     <div className="space-y-2">
@@ -281,10 +343,29 @@ function CampoClabe({
         inputMode="numeric"
         autoComplete="off"
         value={valor}
-        onChange={(event) => setValor(formatearClabe(event.target.value))}
-        className="text-base md:text-sm"
+        onChange={manejarCambio}
+        onBlur={(event) => validarEnBlur(event.currentTarget.value)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={descritoPor}
+        className="text-base tabular-nums md:text-sm"
       />
-      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+        {hint ? (
+          <p id={hintId} className="text-muted-foreground">
+            {hint}
+          </p>
+        ) : (
+          <span />
+        )}
+        <p className="shrink-0 tabular-nums text-muted-foreground">
+          {digitos} / 18 dígitos
+        </p>
+      </div>
+      {error ? (
+        <p id={errorId} className="text-xs font-medium text-destructive">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -442,6 +523,8 @@ function construirPayload(
       dato = limpiarMoneda(dato);
     } else if (clave === "cuenta_clabe") {
       dato = limpiarClabe(dato);
+    } else if (clave === "rfc") {
+      dato = dato.toUpperCase();
     }
 
     datos[clave] = dato;
@@ -484,15 +567,18 @@ export function FormularioCaptura({
   actor,
   expediente,
   hoy,
+  onEstadoChange,
 }: {
   token: string;
   actor: ActorPortal;
   expediente: ExpedientePortal;
   hoy: string;
+  onEstadoChange?: (estado: EstadoFormularioPortal) => void;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const timerRef = useRef<number | null>(null);
   const enVueloRef = useRef(false);
+  const clabeInvalidaRef = useRef(false);
 
   const [estado, setEstado] = useState<
     "idle" | "dirty" | "saving" | "saved" | "error"
@@ -502,6 +588,23 @@ export function FormularioCaptura({
   const [estadoCivil, setEstadoCivil] = useState(() =>
     datoTexto(actor.datos, "estado_civil"),
   );
+  const [mantenimientoIncluido, setMantenimientoIncluido] = useState(() =>
+    datoTexto(actor.datos, "mantenimiento_incluido"),
+  );
+  const [clabeInvalida, setClabeInvalida] = useState(false);
+  const [obligatorios, setObligatorios] = useState(() =>
+    evaluarObligatoriosCaptura({
+      nombre: actor.nombre,
+      correo: actor.correo ?? "",
+    }),
+  );
+
+  const sincronizado =
+    (estado === "idle" || estado === "saved") && !clabeInvalida;
+
+  useEffect(() => {
+    onEstadoChange?.({ obligatorios, sincronizado });
+  }, [obligatorios, sincronizado, onEstadoChange]);
 
   useEffect(() => {
     return () => {
@@ -511,8 +614,44 @@ export function FormularioCaptura({
     };
   }, []);
 
+  function actualizarObligatorios() {
+    if (!formRef.current) {
+      return;
+    }
+
+    const formData = new FormData(formRef.current);
+    const siguiente = evaluarObligatoriosCaptura({
+      nombre: valorFormulario(formData, "nombre"),
+      correo: valorFormulario(formData, "correo"),
+    });
+
+    setObligatorios((previo) =>
+      previo.llenos === siguiente.llenos &&
+      previo.total === siguiente.total &&
+      previo.completos === siguiente.completos
+        ? previo
+        : siguiente,
+    );
+  }
+
+  function manejarValidezClabe(invalida: boolean) {
+    clabeInvalidaRef.current = invalida;
+    setClabeInvalida(invalida);
+
+    if (invalida) {
+      setEstado((previo) => (previo === "saving" ? previo : "dirty"));
+      setMensaje("La CLABE debe tener 18 dígitos.");
+    }
+  }
+
   async function guardar(autosave: boolean) {
     if (!formRef.current) {
+      return;
+    }
+
+    if (clabeInvalidaRef.current) {
+      setEstado(autosave ? "dirty" : "error");
+      setMensaje("La CLABE debe tener 18 dígitos.");
       return;
     }
 
@@ -531,6 +670,7 @@ export function FormularioCaptura({
           window.clearTimeout(timerRef.current);
         }
         timerRef.current = window.setTimeout(() => {
+          timerRef.current = null;
           void guardar(true);
         }, 1200);
       }
@@ -550,8 +690,13 @@ export function FormularioCaptura({
         return;
       }
 
-      setEstado("saved");
       setGuardadoAt(result.guardadoAt);
+
+      if (timerRef.current !== null || clabeInvalidaRef.current) {
+        setEstado("dirty");
+      } else {
+        setEstado("saved");
+      }
     } catch {
       setEstado("error");
       setMensaje("No se pudo guardar. Revisa tu conexión e intenta de nuevo.");
@@ -561,14 +706,16 @@ export function FormularioCaptura({
   }
 
   function programarAutoguardado() {
+    actualizarObligatorios();
     setEstado((previo) => (previo === "saving" ? previo : "dirty"));
-    setMensaje(null);
+    setMensaje(clabeInvalidaRef.current ? "La CLABE debe tener 18 dígitos." : null);
 
     if (timerRef.current) {
       window.clearTimeout(timerRef.current);
     }
 
     timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
       void guardar(true);
     }, 1200);
   }
@@ -578,6 +725,17 @@ export function FormularioCaptura({
 
     if (timerRef.current) {
       window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+
+    actualizarObligatorios();
+    void guardar(false);
+  }
+
+  function reintentar() {
+    if (timerRef.current) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
     }
 
     void guardar(false);
@@ -594,62 +752,67 @@ export function FormularioCaptura({
     estadoCivil !== "" && estadoCivil !== "soltero";
   const nombreLabel =
     actor.tipo_persona === "moral" ? "Razón social" : "Nombre completo";
+  const mantenimientoAdicional = mantenimientoIncluido === "adicional";
+  const pendienteGuardar = estado === "dirty" || estado === "error";
+  const horaGuardado = formatHoraPortal(guardadoAt);
 
-  let textoEstado = "Tus cambios se guardan automáticamente.";
+  let textoEstado = "Sin cambios pendientes";
   let claseEstado = "text-muted-foreground";
+  let IconoEstado: LucideIcon = CheckCircle2;
 
   if (estado === "saving") {
     textoEstado = "Guardando…";
+    claseEstado = "text-muted-foreground";
+    IconoEstado = Loader2;
   } else if (estado === "saved") {
-    textoEstado = guardadoAt
-      ? `Guardado ${formatDateTime(guardadoAt)}`
+    textoEstado = horaGuardado
+      ? `Guardado a las ${horaGuardado}`
       : "Guardado";
     claseEstado = "text-primary";
+    IconoEstado = CheckCircle2;
   } else if (estado === "error") {
     textoEstado = mensaje ?? "No se pudo guardar.";
     claseEstado = "text-destructive";
+    IconoEstado = AlertCircle;
   } else if (estado === "dirty") {
-    textoEstado = mensaje ?? "Cambios sin guardar";
+    textoEstado = mensaje ?? "Tienes cambios sin guardar";
     claseEstado = mensaje ? "text-destructive" : "text-muted-foreground";
+    IconoEstado = mensaje ? AlertCircle : Save;
   }
 
   return (
     <form
       ref={formRef}
+      id="tus-datos"
       onSubmit={handleSubmit}
       onChange={programarAutoguardado}
       noValidate
-      className="space-y-8"
+      className="scroll-mt-24 space-y-8 sm:scroll-mt-28"
     >
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="font-heading text-2xl font-semibold tracking-tight">
-            Tus datos
-          </h2>
-          <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-            {rolTitulos[actor.rol] ?? actor.rol}
-          </span>
-          <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-            {tipoPersonaLabels[actor.tipo_persona] ?? actor.tipo_persona}
-          </span>
-        </div>
+      <div className="space-y-2">
+        <h2 className="font-heading text-2xl font-semibold tracking-tight">
+          Tus datos
+        </h2>
         <p className="text-sm text-muted-foreground">
-          Expediente {expediente.folio}. Los campos marcados con * son
-          obligatorios.
+          Los campos marcados con * son obligatorios.
         </p>
-        <p className="text-xs text-muted-foreground">
-          Aviso de privacidad aceptado el{" "}
-          {formatDateTime(actor.aviso_privacidad_aceptado_at)} (versión{" "}
-          {actor.aviso_privacidad_version ?? AVISO_PRIVACIDAD_VERSION}).
-        </p>
-        <details className="rounded-lg border bg-muted/30 p-3 text-sm">
-          <summary className="cursor-pointer font-medium">
-            Ver aviso de privacidad
+        <details className="group rounded-lg border bg-muted/30 px-3 py-2 text-sm">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-0.5 rounded text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card [&::-webkit-details-marker]:hidden">
+            <span className="inline-flex items-center gap-1 font-medium text-primary">
+              Ver aviso de privacidad
+              <ChevronDown
+                className="size-3.5 transition-transform group-open:rotate-180"
+                aria-hidden="true"
+              />
+            </span>
+            <span className="text-muted-foreground">
+              Aceptado el{" "}
+              {formatDateTime(actor.aviso_privacidad_aceptado_at)} · versión{" "}
+              {actor.aviso_privacidad_version ?? AVISO_PRIVACIDAD_VERSION}
+            </span>
           </summary>
-          <div className="mt-3 space-y-2 text-muted-foreground">
-            {AVISO_PRIVACIDAD_PARRAFOS.map((parrafo, index) => (
-              <p key={index}>{parrafo}</p>
-            ))}
+          <div className="mt-2 border-t border-border pt-2">
+            <AvisoParrafos className="space-y-2 text-xs leading-relaxed text-muted-foreground" />
           </div>
         </details>
       </div>
@@ -674,6 +837,7 @@ export function FormularioCaptura({
             label="Teléfono celular"
             type="tel"
             defaultValue={actor.celular ?? ""}
+            placeholder="55 1234 5678"
             maxLength={30}
             inputMode="tel"
             autoComplete="tel"
@@ -724,6 +888,8 @@ export function FormularioCaptura({
                 name="datos_rfc"
                 label="RFC con homoclave"
                 defaultValue={valor("rfc")}
+                placeholder="ABCD850101XXX"
+                mayusculas
                 maxLength={20}
               />
               {esMoral ? (
@@ -765,6 +931,7 @@ export function FormularioCaptura({
                     label="Teléfono de tu cónyuge o pareja"
                     type="tel"
                     defaultValue={valor("conyuge_telefono")}
+                    placeholder="55 1234 5678"
                     maxLength={30}
                     inputMode="tel"
                   />
@@ -776,6 +943,7 @@ export function FormularioCaptura({
                 label="CLABE para depositar la renta"
                 defaultValue={valor("cuenta_clabe")}
                 hint="18 dígitos; se agrupan de 4 en 4."
+                onValidezChange={manejarValidezClabe}
               />
               <CampoTexto
                 id="datos_cuenta_banco"
@@ -824,19 +992,33 @@ export function FormularioCaptura({
                 defaultValue={valor("inmueble_direccion")}
                 maxLength={500}
               />
-              <CampoMoneda
-                id="datos_mantenimiento_monto"
-                name="datos_mantenimiento_monto"
-                label="Monto de mantenimiento (si aplica)"
-                defaultValue={valor("mantenimiento_monto")}
-              />
               <CampoSelect
                 id="datos_mantenimiento_incluido"
                 name="datos_mantenimiento_incluido"
                 label="Mantenimiento"
                 defaultValue={valor("mantenimiento_incluido")}
                 options={MANTENIMIENTO_OPTIONS}
+                onValueChange={setMantenimientoIncluido}
               />
+              <CampoMoneda
+                id="datos_mantenimiento_monto"
+                name="datos_mantenimiento_monto"
+                label="Monto de mantenimiento (si aplica)"
+                defaultValue={valor("mantenimiento_monto")}
+                disabled={!mantenimientoAdicional}
+                hint={
+                  mantenimientoAdicional
+                    ? undefined
+                    : "Solo aplica cuando el mantenimiento es adicional a la renta."
+                }
+              />
+              {!mantenimientoAdicional ? (
+                <input
+                  type="hidden"
+                  name="datos_mantenimiento_monto"
+                  value=""
+                />
+              ) : null}
               <CampoSelect
                 id="datos_servicios_pagados_por"
                 name="datos_servicios_pagados_por"
@@ -863,7 +1045,15 @@ export function FormularioCaptura({
           </section>
 
           <section className="space-y-4 rounded-xl border bg-card p-4 shadow-card sm:p-6">
-            <h2 className="font-heading text-xl font-semibold">Otros datos</h2>
+            <div className="space-y-1">
+              <h2 className="font-heading text-xl font-semibold">
+                Información adicional (opcional)
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Datos opcionales que ayudan a completar el perfil del
+                propietario.
+              </p>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <CampoMoneda
                 id="datos_ingresos_mensuales"
@@ -890,6 +1080,7 @@ export function FormularioCaptura({
                 label="Teléfono del jefe inmediato"
                 type="tel"
                 defaultValue={valor("jefe_inmediato_telefono")}
+                placeholder="55 1234 5678"
                 maxLength={30}
                 inputMode="tel"
               />
@@ -910,6 +1101,8 @@ export function FormularioCaptura({
                 name="datos_rfc"
                 label="RFC con homoclave"
                 defaultValue={valor("rfc")}
+                placeholder="ABCD850101XXX"
+                mayusculas
                 maxLength={20}
               />
               <CampoSelect
@@ -964,6 +1157,7 @@ export function FormularioCaptura({
                     label="Teléfono de tu cónyuge o pareja"
                     type="tel"
                     defaultValue={valor("conyuge_telefono")}
+                    placeholder="55 1234 5678"
                     maxLength={30}
                     inputMode="tel"
                   />
@@ -1055,6 +1249,7 @@ export function FormularioCaptura({
                 label="Teléfono del jefe inmediato"
                 type="tel"
                 defaultValue={valor("jefe_inmediato_telefono")}
+                placeholder="55 1234 5678"
                 maxLength={30}
                 inputMode="tel"
               />
@@ -1093,6 +1288,7 @@ export function FormularioCaptura({
                       label="Teléfono"
                       type="tel"
                       defaultValue={referencia.telefono}
+                      placeholder="55 1234 5678"
                       maxLength={30}
                       inputMode="tel"
                     />
@@ -1123,6 +1319,8 @@ export function FormularioCaptura({
               name="datos_rfc"
               label="RFC con homoclave"
               defaultValue={valor("rfc")}
+              placeholder="ABCD850101XXX"
+              mayusculas
               maxLength={20}
             />
             <CampoTexto
@@ -1150,27 +1348,63 @@ export function FormularioCaptura({
         </section>
       ) : null}
 
-      <p className="text-xs text-muted-foreground">
-        Después de guardar, sube tus documentos en la sección de abajo.
-      </p>
-
-      <div className="sticky bottom-0 z-10 rounded-t-xl border border-b-0 bg-card/95 px-4 py-3 shadow-bar backdrop-blur">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p
-            role="status"
-            aria-live="polite"
-            data-testid="captura-status"
-            className={`text-sm ${claseEstado}`}
-          >
-            {textoEstado}
-          </p>
-          <Button
-            type="submit"
-            className="px-5"
-            disabled={estado === "saving"}
-          >
-            {estado === "saving" ? "Guardando…" : "Guardar cambios"}
-          </Button>
+      <div className="sticky bottom-0 z-20 rounded-t-xl border border-b-0 bg-card/95 px-3 py-3 shadow-bar backdrop-blur sm:px-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-start gap-2">
+            <IconoEstado
+              className={cn(
+                "mt-0.5 size-4 shrink-0",
+                claseEstado,
+                estado === "saving" && "animate-spin",
+              )}
+              aria-hidden="true"
+            />
+            <div className="min-w-0">
+              <p
+                role="status"
+                aria-live="polite"
+                data-testid="captura-status"
+                className={cn("text-sm", claseEstado)}
+              >
+                {textoEstado}
+              </p>
+              {estado === "error" ? (
+                <Button
+                  type="button"
+                  variant="link"
+                  size="xs"
+                  onClick={reintentar}
+                  className="mt-1 h-auto px-0 text-xs"
+                >
+                  <RotateCcw className="size-3" aria-hidden="true" />
+                  Reintentar
+                </Button>
+              ) : null}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="px-2 text-muted-foreground hover:text-foreground"
+              onClick={() => scrollASeccion("documentos")}
+            >
+              Continuar a Documentos ↓
+            </Button>
+            <Button
+              type="submit"
+              variant={pendienteGuardar ? "default" : "outline"}
+              className="px-5"
+              disabled={estado === "saving"}
+            >
+              {estado === "saving"
+                ? "Guardando…"
+                : pendienteGuardar
+                  ? "Guardar cambios"
+                  : "Guardar ahora"}
+            </Button>
+          </div>
         </div>
       </div>
     </form>

@@ -37,6 +37,17 @@ test("el panel redirige al login sin sesión", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("el tabulador del panel redirige al login sin sesión", async ({
+  page,
+}) => {
+  await page.goto("/panel/tabulador");
+
+  await expect(page).toHaveURL(/\/panel\/login$/);
+  await expect(
+    page.getByRole("heading", { name: "Acceso al panel" }),
+  ).toBeVisible();
+});
+
 test("el login muestra el formulario", async ({ page }) => {
   await page.goto("/panel/login");
 

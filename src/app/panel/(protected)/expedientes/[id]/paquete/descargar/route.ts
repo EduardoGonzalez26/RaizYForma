@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { aplicaDocumento } from "@/lib/documentos";
+import { aplicaDocumento, descripcionDocumentoVisible } from "@/lib/documentos";
 import {
   crearPaqueteZip,
   type PaqueteActor,
@@ -140,7 +140,7 @@ export async function GET(
       documentosPaquete.push({
         codigo: tipo.codigo,
         nombre_tipo: tipo.nombre,
-        descripcion: tipo.descripcion,
+        descripcion: descripcionDocumentoVisible(tipo.descripcion, actor.rol),
         obligatorio: tipo.obligatorio,
         estado: documento?.estado ?? "pendiente",
         nombre_archivo: documento?.nombre_archivo ?? null,

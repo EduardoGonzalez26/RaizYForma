@@ -28,6 +28,8 @@
   --color-status-progress-foreground: var(--status-progress-foreground);
   --color-status-success: var(--status-success);
   --color-status-success-foreground: var(--status-success-foreground);
+  --color-status-approved: var(--status-approved);
+  --color-status-approved-foreground: var(--status-approved-foreground);
   --color-status-warning: var(--status-warning);
   --color-status-warning-foreground: var(--status-warning-foreground);
   --color-status-danger: var(--status-danger);
@@ -122,6 +124,9 @@
   --status-progress-foreground: #414b22;
   --status-success: #1c3d2f;
   --status-success-foreground: #ffffff;
+  /* Variante suave para badges contractuales (contraste AA 10.2:1) */
+  --status-approved: #e4f0e8;
+  --status-approved-foreground: #1c3d2f;
   --status-warning: #f8efe5;
   --status-warning-foreground: #6b3a12;
   --status-danger: #f6e3df;
@@ -178,6 +183,131 @@
   }
 }
 
+@keyframes trazo-crecer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes trazo-crecer-vertical {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.trazo-completado {
+  animation: trazo-crecer 0.6s ease-out both;
+  transform-origin: left;
+}
+
+.trazo-completado-vertical {
+  animation: trazo-crecer-vertical 0.6s ease-out both;
+  transform-origin: top;
+}
+
+/* Capa 2 — esqueleto editorial con brillo cálido */
+@keyframes skeleton-brillo {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--muted);
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--crema) 82%, var(--card)) 50%,
+    transparent 100%
+  );
+  animation: skeleton-brillo 1.7s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Capa 1 — barra superior de navegación */
+@keyframes top-loader-brillo {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.top-loader-barra {
+  position: relative;
+  height: 100%;
+  border-radius: 9999px;
+  background-color: var(--primary);
+  box-shadow: 0 1px 10px
+    color-mix(in srgb, var(--primary) 38%, transparent);
+  will-change: width;
+}
+
+.top-loader-brillo {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  height: 100%;
+  width: 72px;
+  transform: translateX(100%);
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--primary) 50%, transparent) 0%,
+    color-mix(in srgb, var(--ocre) 22%, transparent) 55%,
+    transparent 100%
+  );
+  filter: blur(1px);
+  pointer-events: none;
+  animation: top-loader-brillo 1.5s ease-in-out infinite;
+}
+
+/* Capa 3 — anillo editorial del BrandLoader */
+@keyframes brand-loader-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes brand-loader-latido {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.brand-loader-anillo {
+  animation: brand-loader-girar 1.8s linear infinite;
+  transform-origin: center;
+}
+
+.brand-loader-pulso {
+  animation: brand-loader-latido 2.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -186,5 +316,16 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .skeleton-shimmer::after {
+    display: none !important;
+    animation: none !important;
+  }
+
+  .top-loader-brillo,
+  .brand-loader-anillo,
+  .brand-loader-pulso {
+    animation: none !important;
   }
 }

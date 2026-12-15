@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import { io } from "next/cache";
 import { headers } from "next/headers";
 import Image from "next/image";
-import { aplicaDocumento } from "@/lib/documentos";
+import { Lock } from "lucide-react";
+import { aplicaDocumento, descripcionDocumentoVisible } from "@/lib/documentos";
 import { hashToken } from "@/lib/enlaces";
 import { fechaHoyCdmx } from "@/lib/fecha";
 import { rolTitulos, tipoPersonaLabels } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { AceptarAvisoPrivacidad } from "./aceptar-aviso";
-import { DocumentosActor } from "./documentos-actor";
-import { FormularioCaptura } from "./formulario-captura";
+import { PortalActor } from "./portal-actor";
 
 export const instant = false;
 
@@ -140,7 +139,7 @@ export default async function CapturaPage({
         tipoId: tipo.id,
         codigo: tipo.codigo,
         nombre: tipo.nombre,
-        descripcion: tipo.descripcion,
+        descripcion: descripcionDocumentoVisible(tipo.descripcion, actor.rol),
         obligatorio: tipo.obligatorio,
         documento: documento
           ? {
@@ -185,7 +184,7 @@ export default async function CapturaPage({
 
   return (
     <main className="flex min-h-svh flex-1 flex-col px-4 py-8 sm:px-6 sm:py-12">
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8">
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 sm:gap-8">
         <header className="flex flex-col items-center gap-4 text-center">
           <div className="inline-flex rounded-2xl border border-border bg-card px-6 py-4 shadow-card">
             <Image
@@ -208,41 +207,37 @@ export default async function CapturaPage({
               · {rolTitulos[actor.rol] ?? actor.rol} ·{" "}
               {tipoPersonaLabels[actor.tipo_persona] ?? actor.tipo_persona}
             </p>
+            <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Lock className="size-3.5" aria-hidden="true" />
+              Enlace personal y seguro
+            </p>
           </div>
         </header>
 
-        {actor.aviso_privacidad_aceptado_at ? (
-          <>
-            <FormularioCaptura
-              token={token}
-              hoy={hoy}
-              actor={{
-                nombre: actor.nombre,
-                celular: actor.celular,
-                correo: actor.correo,
-                rol: actor.rol,
-                tipo_persona: actor.tipo_persona,
-                datos: actor.datos,
-                extranjero: actor.extranjero,
-                aviso_privacidad_aceptado_at: actor.aviso_privacidad_aceptado_at,
-                aviso_privacidad_version: actor.aviso_privacidad_version,
-              }}
-              expediente={{
-                folio: expediente.folio,
-                tipo_inmueble: expediente.tipo_inmueble,
-                monto_renta: expediente.monto_renta,
-                fecha_inicio: expediente.fecha_inicio,
-              }}
-            />
-            <DocumentosActor
-              token={token}
-              items={checklist}
-              puedeReemplazar={expediente.estatus !== "aprobado"}
-            />
-          </>
-        ) : (
-          <AceptarAvisoPrivacidad token={token} />
-        )}
+        <PortalActor
+          token={token}
+          hoy={hoy}
+          actor={{
+            nombre: actor.nombre,
+            celular: actor.celular,
+            correo: actor.correo,
+            rol: actor.rol,
+            tipo_persona: actor.tipo_persona,
+            datos: actor.datos,
+            extranjero: actor.extranjero,
+            aviso_privacidad_aceptado_at: actor.aviso_privacidad_aceptado_at,
+            aviso_privacidad_version: actor.aviso_privacidad_version,
+          }}
+          expediente={{
+            folio: expediente.folio,
+            tipo_inmueble: expediente.tipo_inmueble,
+            monto_renta: expediente.monto_renta,
+            fecha_inicio: expediente.fecha_inicio,
+          }}
+          estatus={expediente.estatus}
+          checklist={checklist}
+          puedeReemplazar={expediente.estatus !== "aprobado"}
+        />
       </div>
     </main>
   );

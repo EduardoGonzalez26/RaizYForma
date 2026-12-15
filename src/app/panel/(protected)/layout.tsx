@@ -2,10 +2,13 @@ import { io } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
+import { CtaNuevoExpediente } from "./cta-nuevo-expediente";
+import { MenuUsuario } from "./menu-usuario";
+import { NavPanel } from "./nav-panel";
 
 export const instant = false;
 
@@ -55,8 +58,20 @@ export default async function PanelLayout({ children }: { children: ReactNode })
     );
   }
 
-  const nombre = profile.nombre.trim() || user.email || "Usuario";
-  const correo = profile.correo || user.email || "";
+  const correoPerfil = profile.correo?.trim() ?? "";
+  const correoAuth = user.email?.trim() ?? "";
+  const correo = correoPerfil || correoAuth;
+  const nombrePerfil = profile.nombre?.trim() ?? "";
+  const rolLegible = rolLabel[profile.rol] ?? profile.rol;
+  const nombreCoincideConCorreo =
+    nombrePerfil.length > 0 &&
+    [correoPerfil, correoAuth].some(
+      (candidato) =>
+        candidato.length > 0 &&
+        candidato.toLowerCase() === nombrePerfil.toLowerCase(),
+    );
+  const nombrePrincipal =
+    nombrePerfil && !nombreCoincideConCorreo ? nombrePerfil : rolLegible;
 
   return (
     <div className="flex min-h-svh flex-1 flex-col">
@@ -67,12 +82,12 @@ export default async function PanelLayout({ children }: { children: ReactNode })
         Saltar al contenido
       </a>
       <header className="border-b border-border border-t-4 border-t-primary bg-card">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/panel/expedientes"
               aria-label="Raíz y Forma — Expedientes"
-              className="inline-flex items-center"
+              className="inline-flex items-center rounded-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
             >
               <Image
                 src="/raiz-y-forma-logo.png"
@@ -81,46 +96,34 @@ export default async function PanelLayout({ children }: { children: ReactNode })
                 height={580}
                 className="hidden h-auto w-[220px] md:block"
               />
-              <span className="font-heading text-2xl font-semibold tracking-tight text-primary md:hidden">
+              <span className="font-heading text-xl font-semibold tracking-tight text-primary sm:text-2xl md:hidden">
                 Raíz y Forma
               </span>
             </Link>
-            <span className="hidden text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground lg:inline">
+            <span className="hidden text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground xl:inline">
               Panel
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden text-right lg:block">
-              <p className="text-sm font-medium leading-none">{nombre}</p>
-              <p className="text-xs text-muted-foreground">
-                {correo} · {rolLabel[profile.rol] ?? profile.rol}
-              </p>
-            </div>
-            <form action={signOut}>
-              <Button type="submit" variant="outline" size="sm">
-                Cerrar sesión
-              </Button>
-            </form>
+          <Suspense fallback={null}>
+            <NavPanel />
+          </Suspense>
+
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <Suspense fallback={null}>
+              <CtaNuevoExpediente />
+            </Suspense>
+            <MenuUsuario
+              nombre={nombrePrincipal}
+              correo={correo}
+              rol={rolLegible}
+            />
           </div>
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 md:flex-row">
-        <nav
-          aria-label="Navegación del panel"
-          className="flex gap-2 md:w-48 md:flex-col"
-        >
-          <Link
-            href="/panel/expedientes"
-            aria-current="page"
-            className="rounded-lg border border-primary/15 bg-secondary px-3 py-2.5 text-sm font-semibold text-primary"
-          >
-            Expedientes
-          </Link>
-        </nav>
-
-        <main id="contenido-panel" tabIndex={-1} className="min-w-0 flex-1">
+      <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+        <main id="contenido-panel" tabIndex={-1} className="min-w-0">
           {children}
         </main>
       </div>

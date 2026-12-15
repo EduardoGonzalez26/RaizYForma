@@ -53,3 +53,33 @@ export const estadoDocumentoBadgeClasses: Record<string, string> = {
   por_corregir: "bg-status-warning text-status-warning-foreground",
   validado: "bg-status-success text-status-success-foreground",
 };
+
+/**
+ * Limpia descripciones del catálogo para mostrarlas al usuario:
+ * - quita notas internas de desarrollo como "(pendiente de confirmar)";
+ * - la nota de sustitución por propiedad en garantía solo se muestra al fiador.
+ */
+export function descripcionDocumentoVisible(
+  descripcion: string | null | undefined,
+  rol?: string | null,
+): string | null {
+  if (!descripcion) {
+    return null;
+  }
+
+  let texto = descripcion.replace(/\s*\(pendiente de confirmar\)/gi, "");
+
+  if (rol && rol !== "fiador") {
+    texto = texto.replace(
+      /\s*Para fiador puede sustituirse por propiedad en garantía\.?/gi,
+      "",
+    );
+  }
+
+  texto = texto
+    .replace(/\s+([.,;])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+  return texto || null;
+}

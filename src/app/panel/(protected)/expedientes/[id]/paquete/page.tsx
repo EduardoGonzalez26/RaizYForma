@@ -321,10 +321,7 @@ export default async function PaqueteExpedientePage({ params }: Props) {
         </p>
 
         <div className="flex flex-wrap items-start gap-3">
-          <DescargarPaqueteBoton
-            expedienteId={expediente.id}
-            folio={expediente.folio}
-          />
+          <DescargarPaqueteBoton expedienteId={expediente.id} />
           <Link
             href={urlDocumentos}
             className={buttonVariants({ variant: "outline" })}

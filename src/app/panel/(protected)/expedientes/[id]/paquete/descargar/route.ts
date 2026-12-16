@@ -241,6 +241,7 @@ export async function GET(
       headers: {
         "Content-Type": "application/zip",
         "Content-Disposition": `attachment; filename="${nombreArchivo}"`,
+        "Content-Length": String(body.byteLength),
         "Cache-Control": "no-store",
       },
     });

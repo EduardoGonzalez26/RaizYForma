@@ -195,3 +195,10 @@
 - Loaders: capa 1 `TopNavigationLoader` en root layout (Suspense, barra 3px primary, decisión pura `debeMostrarLoaderNavegacion`, seguridad 9s, popstate, status sr-only); capa 2 primitiva `Skeleton` cálida con shimmer CSS + `loading.tsx` para expedientes (actualizado), nuevo, [id], documentos, paquete y tabulador; capa 3 `BrandLoader` reutilizable con isotipo real `public/raiz-y-forma-isotipo.png` (generado con sharp desde el logo stacked, fondo transparente), anillo SVG primary y `delayMs` 150 ms; usado en `app/loading.tsx` y `c/[token]/loading.tsx`.
 - Spec actualizada: `docs/specs/tabulador-vista.md` (no existía `docs/specs/tabulador.md`).
 - Verificación 2026-12-15: lint, typecheck, Vitest 228/228 (29 archivos), build (Cache Components/Partial Prefetching) y Playwright smoke 6/6 en verde. No se probó visualmente el tabulador con sesión admin real (cubierto con mocks/componentes).
+
+## 2026-12-16 — Fix descarga del paquete ZIP
+
+- Síntoma: el botón mostraba "No se pudo generar el paquete. Revisa tu conexión e intenta de nuevo." aunque el Route Handler respondía 200 con el ZIP.
+- Causa: la descarga vía `fetch` + `Response.blob()` fallaba en Edge con la extensión Urban VPN (parchea `window.fetch` y clona/lee el cuerpo binario completo); además el `catch` genérico ocultaba cualquier fallo como error de conexión.
+- Fix: `DescargarPaqueteBoton` vuelve a enlace nativo al Route Handler (descarga directa con `Content-Disposition`, sin fetch/blob ni límite de memoria en cliente); el Route Handler agrega `Content-Length`. Prueba actualizada para verificar el enlace nativo.
+- Verificación: Vitest del componente (1/1) y `paquete.test.ts` (4/4) con `--pool=threads`, `tsc --noEmit` en verde; prueba real en navegador de los 5 expedientes existentes con descarga 200.

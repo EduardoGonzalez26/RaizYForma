@@ -53,7 +53,8 @@ export type ChecklistDocumentoPortal = {
   nombre: string;
   descripcion: string | null;
   obligatorio: boolean;
-  documento: DocumentoPortal | null;
+  permiteMultiples: boolean;
+  documentos: DocumentoPortal[];
 };
 
 const ACCEPT_DOCUMENTOS =
@@ -62,6 +63,7 @@ const ACCEPT_DOCUMENTOS =
 type ReemplazoPendiente = {
   item: ChecklistDocumentoPortal;
   file: File;
+  documento: DocumentoPortal | null;
 };
 
 type VistaPrevia = {
@@ -148,53 +150,97 @@ export function DocumentosActor({
     useState<ReemplazoPendiente | null>(null);
   const [vistaPrevia, setVistaPrevia] = useState<VistaPrevia | null>(null);
   const inputsRef = useRef<Map<string, HTMLInputElement>>(new Map());
+  const objetivoReemplazoRef = useRef<string | null>(null);
 
   const resumen = resumenDocumentosPortal(items);
   const porcentaje = porcentajeDocumentos(resumen);
   const ocupado = subiendo !== null;
 
-  async function subir(item: ChecklistDocumentoPortal, file: File) {
+  async function subir(
+    item: ChecklistDocumentoPortal,
+    files: File[],
+    documentoId: string | null,
+  ) {
     setSubiendo(item.tipoId);
     setErrores((prev) => ({ ...prev, [item.tipoId]: null }));
     setExitos((prev) => ({ ...prev, [item.tipoId]: false }));
     setReemplazoPendiente(null);
 
-    try {
-      const formData = new FormData();
-      formData.append("archivo", file);
-      const result = await subirDocumento(token, item.tipoId, formData);
+    const erroresArchivos: string[] = [];
+    let subidos = 0;
 
-      if (!result.ok) {
-        setErrores((prev) => ({ ...prev, [item.tipoId]: result.error }));
-        return;
+    for (const file of files) {
+      try {
+        const formData = new FormData();
+        formData.append("archivo", file);
+        const result = await subirDocumento(
+          token,
+          item.tipoId,
+          formData,
+          documentoId,
+        );
+
+        if (!result.ok) {
+          erroresArchivos.push(
+            files.length > 1 ? `${file.name}: ${result.error}` : result.error,
+          );
+          continue;
+        }
+
+        subidos += 1;
+      } catch {
+        erroresArchivos.push(
+          files.length > 1
+            ? `${file.name}: No se pudo subir el archivo. Intenta de nuevo.`
+            : "No se pudo subir el archivo. Intenta de nuevo.",
+        );
       }
+    }
 
+    if (subidos > 0) {
       setExitos((prev) => ({ ...prev, [item.tipoId]: true }));
       router.refresh();
-    } catch {
+    }
+
+    if (erroresArchivos.length > 0) {
       setErrores((prev) => ({
         ...prev,
-        [item.tipoId]: "No se pudo subir el archivo. Intenta de nuevo.",
+        [item.tipoId]: erroresArchivos.join(" "),
       }));
-    } finally {
-      setSubiendo(null);
     }
+
+    setSubiendo(null);
   }
 
-  function seleccionarArchivo(
+  function seleccionarArchivos(
     item: ChecklistDocumentoPortal,
-    file: File,
+    files: File[],
+    documentoId: string | null,
   ) {
-    const errorValidacion = validarArchivoDocumento({
-      name: file.name,
-      type: file.type,
-      size: file.size,
-    });
+    if (files.length === 0) {
+      return;
+    }
 
-    if (errorValidacion) {
+    const erroresValidacion: string[] = [];
+
+    for (const file of files) {
+      const errorValidacion = validarArchivoDocumento({
+        name: file.name,
+        type: file.type,
+        size: file.size,
+      });
+
+      if (errorValidacion) {
+        erroresValidacion.push(
+          files.length > 1 ? `${file.name}: ${errorValidacion}` : errorValidacion,
+        );
+      }
+    }
+
+    if (erroresValidacion.length > 0) {
       setErrores((prev) => ({
         ...prev,
-        [item.tipoId]: errorValidacion,
+        [item.tipoId]: erroresValidacion.join(" "),
       }));
       setExitos((prev) => ({ ...prev, [item.tipoId]: false }));
       return;
@@ -203,33 +249,51 @@ export function DocumentosActor({
     setErrores((prev) => ({ ...prev, [item.tipoId]: null }));
     setExitos((prev) => ({ ...prev, [item.tipoId]: false }));
 
-    if (item.documento) {
-      setReemplazoPendiente({ item, file });
+    if (
+      documentoId !== null ||
+      (!item.permiteMultiples && item.documentos.length > 0)
+    ) {
+      const documento =
+        item.documentos.find((actual) => actual.id === documentoId) ??
+        item.documentos[0] ??
+        null;
+      setReemplazoPendiente({ item, file: files[0], documento });
       return;
     }
 
-    void subir(item, file);
+    void subir(item, files, documentoId);
   }
 
   function handleArchivo(
     event: ChangeEvent<HTMLInputElement>,
     item: ChecklistDocumentoPortal,
   ) {
-    const file = event.target.files?.[0];
+    const files = Array.from(event.target.files ?? []);
+    const documentoId = objetivoReemplazoRef.current;
+    objetivoReemplazoRef.current = null;
     event.target.value = "";
 
-    if (!file) {
+    if (files.length === 0) {
       return;
     }
 
-    seleccionarArchivo(item, file);
+    if (!item.permiteMultiples) {
+      seleccionarArchivos(item, files.slice(0, 1), documentoId);
+      return;
+    }
+
+    seleccionarArchivos(item, files, documentoId);
   }
 
-  function abrirSelector(item: ChecklistDocumentoPortal) {
+  function abrirSelector(
+    item: ChecklistDocumentoPortal,
+    documento: DocumentoPortal | null = null,
+  ) {
     if (ocupado) {
       return;
     }
 
+    objetivoReemplazoRef.current = documento?.id ?? null;
     inputsRef.current.get(item.tipoId)?.click();
   }
 
@@ -253,11 +317,9 @@ export function DocumentosActor({
     event: DragEvent<HTMLDivElement>,
     item: ChecklistDocumentoPortal,
   ) {
-    if (event.currentTarget.contains(event.relatedTarget as Node | null)) {
-      return;
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setArrastrando((prev) => (prev === item.tipoId ? null : prev));
     }
-
-    setArrastrando((prev) => (prev === item.tipoId ? null : prev));
   }
 
   function manejarDrop(
@@ -271,10 +333,14 @@ export function DocumentosActor({
       return;
     }
 
-    const file = event.dataTransfer.files?.[0];
+    const files = Array.from(event.dataTransfer.files ?? []);
 
-    if (file) {
-      seleccionarArchivo(item, file);
+    if (files.length > 0) {
+      seleccionarArchivos(
+        item,
+        item.permiteMultiples ? files : files.slice(0, 1),
+        null,
+      );
     }
   }
 
@@ -286,7 +352,7 @@ export function DocumentosActor({
       <div className="space-y-2">
         <h2 className="font-heading text-xl font-semibold">Documentos</h2>
         <p className="text-sm text-muted-foreground">
-          Formatos permitidos: PDF, JPG, PNG o WEBP · Máx. 10 MB.
+          Formatos permitidos: PDF, JPG, PNG o WEBP · Máx. 10 MB por archivo.
         </p>
         {resumen.totalObligatorios > 0 ? (
           <div className="space-y-1.5" data-testid="progreso-documentos">
@@ -340,15 +406,26 @@ export function DocumentosActor({
       ) : (
         <ul className="space-y-3">
           {items.map((item) => {
-            const documento = item.documento;
-            const estado = documento?.estado ?? "pendiente";
             const pista = pistaDocumentoPortal(item.codigo);
-            const contenido = documento
-              ? clasificarContenidoDocumento({
-                  mime: documento.mime,
-                  nombreArchivo: documento.nombreArchivo,
-                })
-              : null;
+            const estado =
+              item.documentos.length === 0
+                ? "pendiente"
+                : item.documentos.some(
+                      (documento) => documento.estado === "por_corregir",
+                    )
+                  ? "por_corregir"
+                  : item.documentos.every(
+                        (documento) => documento.estado === "validado",
+                      )
+                    ? "validado"
+                    : item.documentos.some(
+                          (documento) => documento.estado === "recibido",
+                        )
+                      ? "recibido"
+                      : item.documentos[0].estado;
+            const mostrarZonaCarga =
+              puedeReemplazar &&
+              (item.permiteMultiples || item.documentos.length === 0);
 
             return (
               <li
@@ -376,24 +453,6 @@ export function DocumentosActor({
                     {pista ? (
                       <p className="text-xs text-muted-foreground">{pista}</p>
                     ) : null}
-                    {[
-                      "comprobante_ingresos",
-                      "estados_cuenta_empresa",
-                    ].includes(item.codigo) ? (
-                      <p className="text-xs text-muted-foreground">
-                        Sube un solo archivo con todos los recibos y estados de
-                        cuenta. Si tienes varios PDFs, únelos primero en{" "}
-                        <a
-                          href="https://www.ilovepdf.com/merge_pdf"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline underline-offset-4 hover:text-foreground"
-                        >
-                          iLovePDF
-                        </a>
-                        .
-                      </p>
-                    ) : null}
                   </div>
                   <span
                     data-testid="estado-documento"
@@ -406,47 +465,93 @@ export function DocumentosActor({
                   </span>
                 </div>
 
-                {documento ? (
-                  <div className="space-y-2 text-sm">
-                    <div className="flex items-start gap-3 rounded-md border border-border bg-card p-3">
-                      <span
-                        className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 text-muted-foreground"
-                        aria-hidden="true"
-                      >
-                        {contenido === "imagen" ? (
-                          <FileImage className="size-4" />
-                        ) : (
-                          <FileText className="size-4" />
-                        )}
-                      </span>
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <p
-                          className="truncate text-sm font-medium"
-                          title={documento.nombreArchivo ?? "Archivo cargado"}
-                        >
-                          {documento.nombreArchivo ?? "Archivo cargado"}
-                        </p>
-                        <p className="text-xs text-muted-foreground tabular-nums">
-                          {formatFileSize(documento.tamanoBytes)} ·{" "}
-                          {formatDateTime(documento.subidoAt)}
-                        </p>
-                      </div>
-                      {contenido === "pdf" ? (
-                        <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
-                          PDF
-                        </span>
-                      ) : null}
-                    </div>
-                    {documento.notaRevision &&
-                    documento.estado === "por_corregir" ? (
-                      <p
-                        data-testid="nota-revision"
-                        className="rounded-md border border-accent-foreground/20 bg-accent px-3 py-2 text-sm text-accent-foreground"
-                      >
-                        Revisión: {documento.notaRevision}
-                      </p>
-                    ) : null}
-                  </div>
+                {item.documentos.length > 0 ? (
+                  <ul className="space-y-2 text-sm">
+                    {item.documentos.map((documento) => {
+                      const contenido = clasificarContenidoDocumento({
+                        mime: documento.mime,
+                        nombreArchivo: documento.nombreArchivo,
+                      });
+
+                      return (
+                        <li key={documento.id} className="space-y-2">
+                          <div className="flex items-start gap-3 rounded-md border border-border bg-card p-3">
+                            <span
+                              className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 text-muted-foreground"
+                              aria-hidden="true"
+                            >
+                              {contenido === "imagen" ? (
+                                <FileImage className="size-4" />
+                              ) : (
+                                <FileText className="size-4" />
+                              )}
+                            </span>
+                            <div className="min-w-0 flex-1 space-y-0.5">
+                              <p
+                                className="truncate text-sm font-medium"
+                                title={
+                                  documento.nombreArchivo ??
+                                  "Archivo cargado"
+                                }
+                              >
+                                {documento.nombreArchivo ??
+                                  "Archivo cargado"}
+                              </p>
+                              <p className="text-xs text-muted-foreground tabular-nums">
+                                {formatFileSize(documento.tamanoBytes)} ·{" "}
+                                {formatDateTime(documento.subidoAt)}
+                              </p>
+                            </div>
+                            {contenido === "pdf" ? (
+                              <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
+                                PDF
+                              </span>
+                            ) : null}
+                          </div>
+                          {documento.notaRevision &&
+                          documento.estado === "por_corregir" ? (
+                            <p
+                              data-testid="nota-revision"
+                              className="rounded-md border border-accent-foreground/20 bg-accent px-3 py-2 text-sm text-accent-foreground"
+                            >
+                              Revisión: {documento.notaRevision}
+                            </p>
+                          ) : null}
+                          <div className="flex flex-wrap items-center gap-2">
+                            {documento.urlFirmada ? (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={ocupado}
+                                onClick={() =>
+                                  setVistaPrevia({ item, documento })
+                                }
+                              >
+                                <Eye className="size-3.5" aria-hidden="true" />
+                                Ver archivo
+                              </Button>
+                            ) : null}
+                            {puedeReemplazar ? (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={ocupado}
+                                onClick={() => abrirSelector(item, documento)}
+                              >
+                                <RefreshCw
+                                  className="size-3.5"
+                                  aria-hidden="true"
+                                />
+                                Reemplazar archivo
+                              </Button>
+                            ) : null}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 ) : null}
 
                 {puedeReemplazar ? (
@@ -461,42 +566,20 @@ export function DocumentosActor({
                     id={`archivo_${item.codigo}`}
                     type="file"
                     accept={ACCEPT_DOCUMENTOS}
+                    multiple={item.permiteMultiples}
                     className="sr-only"
                     tabIndex={-1}
-                    aria-label={`Seleccionar archivo para ${item.nombre}`}
+                    aria-label={
+                      item.permiteMultiples
+                        ? `Seleccionar archivos para ${item.nombre}`
+                        : `Seleccionar archivo para ${item.nombre}`
+                    }
                     disabled={ocupado}
                     onChange={(event) => handleArchivo(event, item)}
                   />
                 ) : null}
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {documento?.urlFirmada ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={ocupado}
-                      onClick={() => setVistaPrevia({ item, documento })}
-                    >
-                      <Eye className="size-3.5" aria-hidden="true" />
-                      Ver archivo
-                    </Button>
-                  ) : null}
-                  {puedeReemplazar && documento ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={ocupado}
-                      onClick={() => abrirSelector(item)}
-                    >
-                      <RefreshCw className="size-3.5" aria-hidden="true" />
-                      Reemplazar archivo
-                    </Button>
-                  ) : null}
-                </div>
-
-                {puedeReemplazar && !documento ? (
+                {mostrarZonaCarga ? (
                   <div
                     onDragEnter={(event) => {
                       if (!ocupado) {
@@ -531,11 +614,16 @@ export function DocumentosActor({
                       <span className="text-sm font-medium">
                         {subiendo === item.tipoId
                           ? "Subiendo…"
-                          : "Arrastra tu archivo aquí o haz clic para seleccionarlo"}
+                          : item.permiteMultiples
+                            ? item.documentos.length > 0
+                              ? "Arrastra más archivos aquí o haz clic para agregarlos"
+                              : "Arrastra tus archivos aquí o haz clic para seleccionarlos"
+                            : "Arrastra tu archivo aquí o haz clic para seleccionarlo"}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        PDF, JPG, PNG o WEBP (máx. 10 MB). Puedes tomarlo con la
-                        cámara o elegirlo de tu galería.
+                        {item.permiteMultiples
+                          ? "PDF, JPG, PNG o WEBP (máx. 10 MB cada uno). Puedes seleccionar varios archivos a la vez."
+                          : "PDF, JPG, PNG o WEBP (máx. 10 MB). Puedes tomarlo con la cámara o elegirlo de tu galería."}
                       </span>
                     </button>
                   </div>
@@ -597,7 +685,7 @@ export function DocumentosActor({
         titulo="¿Reemplazar el archivo actual?"
         descripcion={
           reemplazoPendiente
-            ? `Se reemplazará "${reemplazoPendiente.item.documento?.nombreArchivo ?? "el archivo actual"}" por "${reemplazoPendiente.file.name}".`
+            ? `Se reemplazará "${reemplazoPendiente.documento?.nombreArchivo ?? "el archivo actual"}" por "${reemplazoPendiente.file.name}".`
             : undefined
         }
         onCerrar={() => setReemplazoPendiente(null)}
@@ -619,7 +707,11 @@ export function DocumentosActor({
               variant="default"
               disabled={ocupado}
               onClick={() => {
-                void subir(reemplazoPendiente.item, reemplazoPendiente.file);
+                void subir(
+                  reemplazoPendiente.item,
+                  [reemplazoPendiente.file],
+                  reemplazoPendiente.documento?.id ?? null,
+                );
               }}
             >
               Reemplazar

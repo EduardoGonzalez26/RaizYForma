@@ -19,15 +19,16 @@ import {
 } from "./portal-captura";
 
 describe("evaluarObligatoriosCaptura", () => {
-  it("marca completos nombre y correo válidos", () => {
+  it("marca completos nombre, celular y correo válidos", () => {
     const estado = evaluarObligatoriosCaptura({
       nombre: "Ana López",
+      celular: "5512345678",
       correo: "ana@ejemplo.com",
     });
 
     expect(estado).toEqual({
-      total: 2,
-      llenos: 2,
+      total: 3,
+      llenos: 3,
       completos: true,
       faltantes: [],
     });
@@ -37,24 +38,37 @@ describe("evaluarObligatoriosCaptura", () => {
   it("cuenta campos faltantes y tolera espacios", () => {
     const sinCorreo = evaluarObligatoriosCaptura({
       nombre: "  Ana  ",
+      celular: "5512345678",
       correo: "   ",
     });
 
-    expect(sinCorreo.llenos).toBe(1);
+    expect(sinCorreo.llenos).toBe(2);
     expect(sinCorreo.completos).toBe(false);
     expect(sinCorreo.faltantes).toEqual(["correo"]);
-    expect(textoObligatoriosCaptura(sinCorreo)).toBe("1 de 2 obligatorios");
+    expect(textoObligatoriosCaptura(sinCorreo)).toBe("2 de 3 obligatorios");
 
     const correoInvalido = evaluarObligatoriosCaptura({
       nombre: "Ana",
+      celular: "5512345678",
       correo: "ana-sin-arroba",
     });
 
     expect(correoInvalido.faltantes).toEqual(["correo"]);
 
-    const vacio = evaluarObligatoriosCaptura({ nombre: " ", correo: "" });
+    const sinCelular = evaluarObligatoriosCaptura({
+      nombre: "Ana",
+      celular: " ",
+      correo: "ana@ejemplo.com",
+    });
+    expect(sinCelular.faltantes).toEqual(["celular"]);
+
+    const vacio = evaluarObligatoriosCaptura({
+      nombre: " ",
+      celular: "",
+      correo: "",
+    });
     expect(vacio.llenos).toBe(0);
-    expect(vacio.faltantes).toEqual(["nombre", "correo"]);
+    expect(vacio.faltantes).toEqual(["nombre", "celular", "correo"]);
   });
 });
 
@@ -74,10 +88,14 @@ describe("formatHoraPortal", () => {
 function item(
   obligatorio: boolean,
   estado: string | null,
+  estadosExtra: string[] = [],
 ): ItemChecklistPortal {
   return {
     obligatorio,
-    documento: estado === null ? null : { estado },
+    documentos:
+      estado === null && estadosExtra.length === 0
+        ? []
+        : [{ estado: estado ?? "recibido" }, ...estadosExtra.map((e) => ({ estado: e }))],
   };
 }
 
@@ -117,6 +135,21 @@ describe("resumenDocumentosPortal", () => {
     expect(porcentajeDocumentos(resumen)).toBe(100);
   });
 
+  it("solo considera listo un requisito múltiple si todos sus archivos están listos", () => {
+    const resumen = resumenDocumentosPortal([
+      item(true, "recibido", ["validado"]),
+      item(true, "recibido", ["por_corregir"]),
+    ]);
+
+    expect(resumen).toEqual({
+      totalObligatorios: 2,
+      cargados: 2,
+      listos: 1,
+      porCorregir: 1,
+      completos: false,
+    });
+  });
+
   it("marca completo cuando no hay documentos obligatorios", () => {
     const resumen = resumenDocumentosPortal([item(false, "recibido")]);
 
@@ -148,6 +181,9 @@ describe("pistaDocumentoPortal", () => {
       "Sube un solo archivo PDF con el documento completo (máx. 10 MB).",
     );
     expect(pistaDocumentoPortal("predial")).toBeNull();
+    expect(pistaDocumentoPortal("pasaporte")).toBe(
+      "Sube un solo archivo PDF o imagen de tu pasaporte vigente.",
+    );
   });
 });
 
@@ -278,6 +314,7 @@ describe("cierre del portal", () => {
       formulario: {
         obligatorios: evaluarObligatoriosCaptura({
           nombre: "Ana",
+          celular: "5512345678",
           correo: "ana@ejemplo.com",
         }),
         sincronizado: true,
@@ -302,6 +339,7 @@ describe("cierre del portal", () => {
           ...base.formulario,
           obligatorios: evaluarObligatoriosCaptura({
             nombre: "",
+            celular: "5512345678",
             correo: "ana@ejemplo.com",
           }),
         },

@@ -103,13 +103,15 @@ Catálogo parametrizable.
 - roles_aplicables, tipos_persona_aplicables.
 - obligatorio.
 - requiere_extranjero.
+- condicion: `no_extranjero`, `ocupacion_independiente`, `fiador_propiedad`, `fiador_ingresos` o null.
+- permite_multiples (varios archivos por requisito).
 - activo.
 
-La forma migratoria se activa para inquilinos y fiadores extranjeros.
+La forma migratoria queda inactiva por ahora; a extranjeros (inquilino/fiador persona física) se les solicita solo `pasaporte`.
 
-Implementación: el checklist aplicable se calcula por rol, tipo de persona y `extranjero`. Los archivos viven en el bucket privado `documentos` con ruta `expediente_id/actor_id/tipo_documento_codigo/uuid.ext`; el servidor valida el formato por firma binaria y el límite de 10 MB; las descargas usan URLs firmadas. Al reemplazar se actualiza el registro, se conserva el archivo anterior y se registra su ruta en auditoría. El personal marca cada documento como `validado` o `por_corregir` con nota.
+Implementación: el checklist aplicable se calcula por rol, tipo de persona, `extranjero` y datos del actor (`ocupacion`, `garantia_tipo`). Los archivos viven en el bucket privado `documentos` con ruta `expediente_id/actor_id/tipo_documento_codigo/uuid.ext`; el servidor valida el formato por firma binaria y el límite de 10 MB; las descargas usan URLs firmadas. Al reemplazar se actualiza el registro, se conserva el archivo anterior y se registra su ruta en auditoría. El personal marca cada documento como `validado` o `por_corregir` con nota.
 
-Catálogo vigente: el arrendador debe subir `predial` y `escritura` por separado (`predial_escritura` quedó inactivo). Los comprobantes de ingresos de persona física (`comprobante_ingresos`) y moral (`estados_cuenta_empresa`) se suben en un solo archivo; la interfaz recomienda unir PDFs con iLovePDF.
+Catálogo vigente: el arrendador sube `predial` y `escritura` por separado (`predial_escritura` quedó inactivo). El inquilino persona física independiente sube `constancia_situacion_fiscal_independiente`. El fiador persona física elige garantía: `propiedad` (dirección + `predial` y `escritura`) o `ingresos` (`comprobante_ingresos`). Los comprobantes de ingresos (`comprobante_ingresos` y `estados_cuenta_empresa`) permiten varios archivos y selección múltiple.
 
 ### enlaces_captura
 

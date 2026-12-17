@@ -33,8 +33,8 @@ const capturaBaseSchema = z.object({
   celular: z
     .string()
     .trim()
-    .max(30, "El celular es demasiado largo.")
-    .default(""),
+    .min(1, "El celular es obligatorio.")
+    .max(30, "El celular es demasiado largo."),
   correo: z
     .string()
     .trim()
@@ -72,10 +72,6 @@ const datosArrendadorSchema = z.object({
     .default(""),
   estacionamientos: texto(100),
   mascotas: texto(500),
-  ingresos_mensuales: texto(100),
-  otros_ingresos: texto(300),
-  jefe_inmediato_nombre: texto(200),
-  jefe_inmediato_telefono: texto(30),
 });
 
 const inmuebleSchema = z.object({
@@ -133,6 +129,12 @@ const datosPersonaFisicaSchemaBase = z.object({
   otros_ingresos: texto(300),
   jefe_inmediato_nombre: texto(200),
   jefe_inmediato_telefono: texto(30),
+  garantia_tipo: z
+    .enum(["", "propiedad", "ingresos"], {
+      message: "Selecciona un tipo de garantía válido.",
+    })
+    .default(""),
+  propiedad_garantia_direccion: texto(500),
   referencias: z.array(referenciaSchema).length(3),
 });
 
@@ -161,6 +163,17 @@ const datosPersonaFisicaSchema = datosPersonaFisicaSchemaBase.superRefine(
         path: ["antiguedad_fin"],
         message:
           "La fecha de fin no puede ser anterior a la fecha de inicio.",
+      });
+    }
+
+    if (
+      data.garantia_tipo === "propiedad" &&
+      data.propiedad_garantia_direccion.trim() === ""
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["propiedad_garantia_direccion"],
+        message: "La dirección de la propiedad en garantía es obligatoria.",
       });
     }
   },
@@ -229,6 +242,12 @@ export function validarCaptura(
       return {
         ok: false,
         error: result.error.issues[0]?.message ?? "Revisa los datos.",
+      };
+    }
+    if (rol === "fiador" && result.data.datos.garantia_tipo === "") {
+      return {
+        ok: false,
+        error: "Selecciona el tipo de garantía del fiador.",
       };
     }
     return { ok: true, parsed: { tipo: "fisica", data: result.data } };

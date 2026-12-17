@@ -23,6 +23,7 @@ export async function subirDocumentoManual(
   actorId: string,
   tipoDocumentoId: string,
   formData: FormData,
+  documentoObjetivoId?: string | null,
 ): Promise<SubirDocumentoManualResult> {
   const authClient = await createClient();
   const {
@@ -125,7 +126,7 @@ export async function subirDocumentoManual(
 
   const { data: actor, error: actorError } = await admin
     .from("actores")
-    .select("id, rol, tipo_persona, extranjero, expediente_id")
+    .select("id, rol, tipo_persona, extranjero, datos, expediente_id")
     .eq("id", actorId)
     .maybeSingle();
 
@@ -145,7 +146,7 @@ export async function subirDocumentoManual(
   const { data: tipoDocumento, error: tipoError } = await admin
     .from("tipos_documento")
     .select(
-      "id, codigo, nombre, descripcion, roles_aplicables, tipos_persona_aplicables, obligatorio, requiere_extranjero, activo, orden",
+      "id, codigo, nombre, descripcion, roles_aplicables, tipos_persona_aplicables, obligatorio, requiere_extranjero, activo, orden, condicion, permite_multiples",
     )
     .eq("id", tipoDocumentoId)
     .maybeSingle();
@@ -163,12 +164,22 @@ export async function subirDocumentoManual(
     return { ok: false, error: "Este documento no aplica al actor." };
   }
 
-  const { data: existente, error: existenteError } = await admin
-    .from("documentos")
-    .select("id, archivo_path, estado")
-    .eq("actor_id", actorId)
-    .eq("tipo_documento_id", tipoDocumentoId)
-    .maybeSingle();
+  const consultaExistente = documentoObjetivoId
+    ? admin
+        .from("documentos")
+        .select("id, archivo_path, estado")
+        .eq("id", documentoObjetivoId)
+        .eq("actor_id", actorId)
+        .eq("tipo_documento_id", tipoDocumentoId)
+        .maybeSingle()
+    : admin
+        .from("documentos")
+        .select("id, archivo_path, estado")
+        .eq("actor_id", actorId)
+        .eq("tipo_documento_id", tipoDocumentoId)
+        .maybeSingle();
+
+  const { data: existente, error: existenteError } = await consultaExistente;
 
   if (existenteError) {
     console.error(
@@ -177,6 +188,10 @@ export async function subirDocumentoManual(
       existenteError.message,
     );
     return { ok: false, error: "No se pudo consultar el documento actual." };
+  }
+
+  if (documentoObjetivoId && !existente) {
+    return { ok: false, error: "Documento no encontrado." };
   }
 
   const hash = createHash("sha256").update(Buffer.from(bytes)).digest("hex");

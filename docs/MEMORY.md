@@ -202,3 +202,15 @@
 - Causa: la descarga vía `fetch` + `Response.blob()` fallaba en Edge con la extensión Urban VPN (parchea `window.fetch` y clona/lee el cuerpo binario completo); además el `catch` genérico ocultaba cualquier fallo como error de conexión.
 - Fix: `DescargarPaqueteBoton` vuelve a enlace nativo al Route Handler (descarga directa con `Content-Disposition`, sin fetch/blob ni límite de memoria en cliente); el Route Handler agrega `Content-Length`. Prueba actualizada para verificar el enlace nativo.
 - Verificación: Vitest del componente (1/1) y `paquete.test.ts` (4/4) con `--pool=threads`, `tsc --noEmit` en verde; prueba real en navegador de los 5 expedientes existentes con descarga 200.
+
+## 2026-12-17 — Ajustes de captura y documentos (feedback cliente)
+
+- Celular obligatorio en portal y alta del panel para los tres actores; `evaluarObligatoriosCaptura` ahora cuenta 3 obligatorios (nombre, celular, correo). Se mantiene autosave con validación: datos se guardan cuando el formulario es válido; cada documento se guarda al subirlo.
+- Arrendador: eliminado bloque "Información adicional (opcional)" (ingresos, otros ingresos, jefe inmediato y teléfono).
+- Extranjeros (inquilino/fiador PF): solo `pasaporte`; `ine_pasaporte` condicionado a no extranjero; `forma_migratoria` inactiva por ahora.
+- Inquilino PF con ocupación Independiente: nuevo documento obligatorio `constancia_situacion_fiscal_independiente`.
+- Fiador PF: sin motivo de cambio, personas que ocuparán ni mascotas; selector `garantia_tipo` (propiedad/ingresos). Propiedad captura dirección y pide `predial`+`escritura`; Ingresos conserva datos financieros y `comprobante_ingresos`.
+- Multiarchivo en `comprobante_ingresos` y `estados_cuenta_empresa` (input múltiple, un registro por archivo; reemplazo por archivo específico); se quitó el unique `(actor_id, tipo_documento_id)`.
+- Migración `20261217120000_ajustes_captura_documentos.sql` aplicada en Supabase remoto (junto con la pendiente `20261215120000_cotizar_poliza.sql`); incluye `tipos_documento.condicion`, `permite_multiples` y actualización de `expediente_esta_completo`.
+- Cambios en `documentos.ts`, `captura.ts`, `validaciones/expediente.ts`, portal (`formulario-captura`, `documentos-actor`, `actions`, `page`), panel (`documentos/*`, `paquete/*`, `nuevo/expediente-form`), `revision-documentos`, `progreso-actores`, `paquete.ts`, `database.types.ts`.
+- Verificación: Vitest (captura, documentos, portal-captura, revisión, progreso, expedientes-form, paquete, actions y documentos-revision) en verde; `tsc --noEmit` OK; flujo real en navegador con expediente temporal (celular obligatorio, bloque arrendador eliminado, CSF independiente, extranjero solo pasaporte, 2 archivos en comprobante de ingresos, fiador propiedad/ingresos, alta admin y revisión) OK; datos temporales y archivos eliminados.

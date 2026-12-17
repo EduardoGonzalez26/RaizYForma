@@ -151,6 +151,31 @@ describe("mapeo de errores Zod a nombres de campo", () => {
     });
   });
 
+  it("exige celular en los tres actores al crear expediente", () => {
+    const formData = new FormData();
+    formData.set("tipo_inmueble", "habitacional");
+    formData.set("tipo_poliza", "basica");
+    formData.set("duracion_meses", "12");
+    formData.set("periodo_gracia_dias", "0");
+    formData.set("asesor_habilitado", "false");
+
+    for (const key of ["arrendador", "inquilino", "fiador"]) {
+      formData.set(`${key}_tipo_persona`, "fisica");
+      formData.set(`${key}_nombre`, "Actor Prueba");
+      formData.set(`${key}_celular`, "");
+      formData.set(`${key}_correo`, `${key}@ejemplo.com`);
+    }
+
+    const result = parseExpedienteFormData(formData);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const mapa = mapearErroresZod(result.error.issues);
+      expect(mapa.arrendador_celular).toBe("El celular del actor es obligatorio.");
+      expect(mapa.inquilino_celular).toBe("El celular del actor es obligatorio.");
+      expect(mapa.fiador_celular).toBe("El celular del actor es obligatorio.");
+    }
+  });
+
   it("mapea los issues reales de parseExpedienteFormData", () => {
     const formData = new FormData();
     formData.set("tipo_inmueble", "habitacional");

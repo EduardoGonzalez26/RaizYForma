@@ -60,6 +60,7 @@ export const ESTADO_PAQUETE_BADGE_CLASSES: Record<string, string> = {
 export type ItemRevision = {
   id: string;
   documentoId: string | null;
+  grupoId?: string;
   tipoDocumentoId: string;
   codigo: string;
   nombre: string;
@@ -103,6 +104,7 @@ export type ActorRevisionEntrada = {
   tipo_persona: string;
   nombre: string;
   extranjero: boolean;
+  datos?: unknown;
 };
 
 export type ResumenRevision = {
@@ -152,15 +154,16 @@ export function construirActorRevision(
   const items = [...tiposDocumento]
     .sort((a, b) => a.orden - b.orden)
     .filter((tipo) => aplicaDocumento(tipo, actor))
-    .map((tipo) => {
-      const documento =
-        documentosActor.find(
-          (item) => item.tipo_documento_id === tipo.id,
-        ) ?? null;
+    .flatMap((tipo) => {
+      const documentosTipo = documentosActor.filter(
+        (item) => item.tipo_documento_id === tipo.id,
+      );
+      const documentosItem = documentosTipo.length > 0 ? documentosTipo : [null];
 
-      return {
+      return documentosItem.map((documento): ItemRevision => ({
         id: documento?.id ?? `${actor.id}:${tipo.id}`,
         documentoId: documento?.id ?? null,
+        grupoId: `${actor.id}:${tipo.id}`,
         tipoDocumentoId: tipo.id,
         codigo: tipo.codigo,
         nombre: tipo.nombre,
@@ -175,7 +178,7 @@ export function construirActorRevision(
           ? (documento.updated_at ?? documento.created_at ?? null)
           : null,
         urlFirmada: documento?.urlFirmada ?? null,
-      };
+      }));
     });
 
   return {
@@ -199,20 +202,11 @@ export function resumirRevision(
   let validados = 0;
   let porCorregir = 0;
   let sinArchivo = 0;
+  const grupos = new Map<string, ItemRevision[]>();
 
   for (const item of items) {
     total += 1;
     const tieneArchivo = item.documentoId !== null;
-
-    if (item.obligatorio) {
-      totalObligatorios += 1;
-      if (tieneArchivo) {
-        obligatoriosCargados += 1;
-      }
-      if (item.estado === "validado") {
-        obligatoriosValidados += 1;
-      }
-    }
 
     if (item.estado === "recibido") {
       porRevisar += 1;
@@ -225,6 +219,34 @@ export function resumirRevision(
     }
     if (!tieneArchivo) {
       sinArchivo += 1;
+    }
+
+    const claveGrupo = item.grupoId ?? item.id;
+    const grupo = grupos.get(claveGrupo);
+
+    if (grupo) {
+      grupo.push(item);
+    } else {
+      grupos.set(claveGrupo, [item]);
+    }
+  }
+
+  for (const grupo of grupos.values()) {
+    const primero = grupo[0];
+
+    if (!primero?.obligatorio) {
+      continue;
+    }
+
+    totalObligatorios += 1;
+    const documentosGrupo = grupo.filter((item) => item.documentoId !== null);
+
+    if (documentosGrupo.length > 0) {
+      obligatoriosCargados += 1;
+
+      if (documentosGrupo.every((item) => item.estado === "validado")) {
+        obligatoriosValidados += 1;
+      }
     }
   }
 

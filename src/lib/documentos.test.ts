@@ -80,6 +80,110 @@ describe("aplicaDocumento", () => {
       ),
     ).toBe(false);
   });
+
+  it("excluye INE/pasaporte de extranjeros y solicita pasaporte", () => {
+    const ine = { ...baseTipo, condicion: "no_extranjero" };
+    const pasaporte = {
+      ...baseTipo,
+      codigo: "pasaporte",
+      requiere_extranjero: true,
+    };
+
+    expect(
+      aplicaDocumento(ine, {
+        rol: "inquilino",
+        tipo_persona: "fisica",
+        extranjero: true,
+      }),
+    ).toBe(false);
+    expect(
+      aplicaDocumento(pasaporte, {
+        rol: "inquilino",
+        tipo_persona: "fisica",
+        extranjero: true,
+      }),
+    ).toBe(true);
+  });
+
+  it("aplica CSF de independiente solo a inquilino independiente", () => {
+    const csf = {
+      ...baseTipo,
+      codigo: "constancia_situacion_fiscal_independiente",
+      roles_aplicables: ["inquilino"],
+      condicion: "ocupacion_independiente",
+    };
+
+    expect(
+      aplicaDocumento(csf, {
+        rol: "inquilino",
+        tipo_persona: "fisica",
+        extranjero: false,
+        datos: { ocupacion: "independiente" },
+      }),
+    ).toBe(true);
+    expect(
+      aplicaDocumento(csf, {
+        rol: "inquilino",
+        tipo_persona: "fisica",
+        extranjero: false,
+        datos: { ocupacion: "empleado" },
+      }),
+    ).toBe(false);
+    expect(
+      aplicaDocumento(csf, {
+        rol: "fiador",
+        tipo_persona: "fisica",
+        extranjero: false,
+        datos: { ocupacion: "independiente" },
+      }),
+    ).toBe(false);
+  });
+
+  it("condiciona documentos del fiador al tipo de garantía", () => {
+    const ingresos = {
+      ...baseTipo,
+      codigo: "comprobante_ingresos",
+      roles_aplicables: ["inquilino", "fiador"],
+      condicion: "fiador_ingresos",
+    };
+    const predial = {
+      ...baseTipo,
+      codigo: "predial",
+      roles_aplicables: ["arrendador", "fiador"],
+      condicion: "fiador_propiedad",
+    };
+
+    const fiadorPropiedad = {
+      rol: "fiador",
+      tipo_persona: "fisica",
+      extranjero: false,
+      datos: { garantia_tipo: "propiedad" },
+    };
+    const fiadorIngresos = {
+      ...fiadorPropiedad,
+      datos: { garantia_tipo: "ingresos" },
+    };
+
+    expect(aplicaDocumento(ingresos, fiadorPropiedad)).toBe(false);
+    expect(aplicaDocumento(predial, fiadorPropiedad)).toBe(true);
+    expect(aplicaDocumento(ingresos, fiadorIngresos)).toBe(true);
+    expect(aplicaDocumento(predial, fiadorIngresos)).toBe(false);
+    expect(
+      aplicaDocumento(ingresos, {
+        rol: "inquilino",
+        tipo_persona: "fisica",
+        extranjero: false,
+        datos: { garantia_tipo: "propiedad" },
+      }),
+    ).toBe(true);
+    expect(
+      aplicaDocumento(predial, {
+        rol: "arrendador",
+        tipo_persona: "fisica",
+        extranjero: false,
+      }),
+    ).toBe(true);
+  });
 });
 
 describe("descripcionDocumentoVisible", () => {

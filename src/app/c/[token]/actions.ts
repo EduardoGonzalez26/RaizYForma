@@ -3,6 +3,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { AVISO_PRIVACIDAD_VERSION } from "@/lib/aviso-privacidad";
+import { aplicaDocumento } from "@/lib/documentos";
 import {
   detectarTipoArchivo,
   MAX_DOCUMENTO_BYTES,
@@ -32,6 +33,7 @@ type ContextoToken =
         tipo_persona: TipoPersonaCaptura;
         expediente_id: string;
         extranjero: boolean;
+        datos: unknown;
         aviso_privacidad_aceptado_at: string | null;
       };
     }
@@ -65,7 +67,7 @@ async function getContextoToken(token: string): Promise<ContextoToken> {
   const { data: actor } = await supabase
     .from("actores")
     .select(
-      "id, rol, tipo_persona, expediente_id, extranjero, aviso_privacidad_aceptado_at",
+      "id, rol, tipo_persona, expediente_id, extranjero, datos, aviso_privacidad_aceptado_at",
     )
     .eq("id", enlace.actor_id)
     .maybeSingle();
@@ -83,6 +85,7 @@ async function getContextoToken(token: string): Promise<ContextoToken> {
       tipo_persona: actor.tipo_persona,
       expediente_id: actor.expediente_id,
       extranjero: actor.extranjero,
+      datos: actor.datos,
       aviso_privacidad_aceptado_at: actor.aviso_privacidad_aceptado_at,
     },
   };
@@ -304,6 +307,7 @@ export async function subirDocumento(
   token: string,
   tipoDocumentoId: string,
   formData: FormData,
+  documentoObjetivoId?: string | null,
 ): Promise<SubirDocumentoResult> {
   const contexto = await getContextoToken(token);
   if (!contexto.ok) {
@@ -346,7 +350,7 @@ export async function subirDocumento(
   const { data: tipoDocumento } = await supabase
     .from("tipos_documento")
     .select(
-      "id, codigo, nombre, roles_aplicables, tipos_persona_aplicables, activo, requiere_extranjero",
+      "id, codigo, nombre, descripcion, roles_aplicables, tipos_persona_aplicables, obligatorio, requiere_extranjero, activo, orden, condicion, permite_multiples",
     )
     .eq("id", tipoDocumentoId)
     .maybeSingle();
@@ -355,11 +359,7 @@ export async function subirDocumento(
     return { ok: false, error: "Tipo de documento no disponible." };
   }
 
-  if (
-    !tipoDocumento.roles_aplicables.includes(actor.rol) ||
-    !tipoDocumento.tipos_persona_aplicables.includes(actor.tipo_persona) ||
-    (tipoDocumento.requiere_extranjero && !actor.extranjero)
-  ) {
+  if (!aplicaDocumento(tipoDocumento, actor)) {
     return { ok: false, error: "Este documento no aplica a tu perfil." };
   }
 
@@ -380,12 +380,30 @@ export async function subirDocumento(
     };
   }
 
-  const { data: existente } = await supabase
-    .from("documentos")
-    .select("id, archivo_path, estado")
-    .eq("actor_id", actor.id)
-    .eq("tipo_documento_id", tipoDocumentoId)
-    .maybeSingle();
+  let existente: {
+    id: string;
+    archivo_path: string;
+    estado: string;
+  } | null = null;
+
+  if (documentoObjetivoId) {
+    const { data } = await supabase
+      .from("documentos")
+      .select("id, archivo_path, estado")
+      .eq("id", documentoObjetivoId)
+      .eq("actor_id", actor.id)
+      .eq("tipo_documento_id", tipoDocumentoId)
+      .maybeSingle();
+    existente = data ?? null;
+  } else if (!tipoDocumento.permite_multiples) {
+    const { data } = await supabase
+      .from("documentos")
+      .select("id, archivo_path, estado")
+      .eq("actor_id", actor.id)
+      .eq("tipo_documento_id", tipoDocumentoId)
+      .maybeSingle();
+    existente = data ?? null;
+  }
 
   const hash = createHash("sha256").update(Buffer.from(bytes)).digest("hex");
   const path = `${actor.expediente_id}/${actor.id}/${tipoDocumento.codigo}/${randomUUID()}.${tipoArchivo.extension}`;

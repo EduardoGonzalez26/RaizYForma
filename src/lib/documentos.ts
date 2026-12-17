@@ -9,16 +9,67 @@ export type TipoDocumentoAplicable = {
   requiere_extranjero: boolean;
   activo: boolean;
   orden: number;
+  condicion?: string | null;
+  permite_multiples?: boolean;
 };
+
+export type TipoDocumentoRegla = Pick<
+  TipoDocumentoAplicable,
+  | "activo"
+  | "roles_aplicables"
+  | "tipos_persona_aplicables"
+  | "requiere_extranjero"
+  | "condicion"
+>;
 
 export type ActorAplicabilidad = {
   rol: string;
   tipo_persona: string;
   extranjero: boolean;
+  datos?: unknown;
 };
 
+function datoActor(datos: unknown, key: string): string {
+  if (!datos || typeof datos !== "object" || Array.isArray(datos)) {
+    return "";
+  }
+
+  const valor = (datos as Record<string, unknown>)[key];
+  return typeof valor === "string" ? valor : "";
+}
+
+function cumpleCondicion(
+  tipo: TipoDocumentoRegla,
+  actor: ActorAplicabilidad,
+): boolean {
+  const condicion = tipo.condicion ?? null;
+
+  if (!condicion) {
+    return true;
+  }
+
+  switch (condicion) {
+    case "no_extranjero":
+      return !actor.extranjero;
+    case "ocupacion_independiente":
+      return datoActor(actor.datos, "ocupacion") === "independiente";
+    case "fiador_propiedad":
+      return (
+        actor.rol !== "fiador" ||
+        datoActor(actor.datos, "garantia_tipo") === "propiedad"
+      );
+    case "fiador_ingresos":
+      return (
+        actor.rol !== "fiador" ||
+        datoActor(actor.datos, "garantia_tipo") === "ingresos"
+      );
+    default:
+      return true;
+  }
+}
+
 export function aplicaDocumento(
-  tipo: TipoDocumentoAplicable,
+  tipo: TipoDocumentoRegla,
   actor: ActorAplicabilidad,
 ): boolean {
   if (!tipo.activo) {
@@ -37,7 +88,7 @@ export function aplicaDocumento(
     return false;
   }
 
-  return true;
+  return cumpleCondicion(tipo, actor);
 }
 
 export const estadoDocumentoLabels: Record<string, string> = {

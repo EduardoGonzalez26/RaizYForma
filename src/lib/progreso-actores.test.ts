@@ -185,6 +185,25 @@ describe("calcularProgresoActor", () => {
     expect(progreso.estado).toBe("pendiente");
   });
 
+  it("no marca listo un requisito múltiple si uno de sus archivos está por corregir", () => {
+    const actor = crearActor({
+      aviso_privacidad_aceptado_at: "2026-12-01T10:00:00.000Z",
+      datos: { nombre: "Ana" },
+      documentos: [
+        { id: "d1", tipo_documento_id: "ine", estado: "recibido" },
+        { id: "d2", tipo_documento_id: "escritura", estado: "validado" },
+        { id: "d3", tipo_documento_id: "escritura", estado: "por_corregir" },
+      ],
+    });
+
+    const progreso = calcularProgresoActor(actor, TIPOS_DOCUMENTO);
+
+    expect(progreso.documentos.total).toBe(2);
+    expect(progreso.documentos.listos).toBe(1);
+    expect(progreso.documentos.porCorregir).toBe(1);
+    expect(progreso.hitos.documentos).toBe(false);
+  });
+
   it("aplica documento de extranjero solo cuando el actor es extranjero", () => {
     const extranjero = crearActor({
       extranjero: true,

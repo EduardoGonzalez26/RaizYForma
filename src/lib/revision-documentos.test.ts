@@ -178,6 +178,91 @@ describe("construirActorRevision", () => {
       "Alternativa al comprobante de ingresos para fiador.",
     );
   });
+
+  it("genera un item por archivo en requisitos de carga múltiple", () => {
+    const tipos: TipoDocumentoAplicable[] = [
+      {
+        ...TIPOS[1],
+        permite_multiples: true,
+      },
+    ];
+    const segundo: DocumentoRevisionCrudo = {
+      ...DOC_INQ_INGRESOS,
+      id: "doc-4",
+      nombre_archivo: "ingresos-2.pdf",
+      estado: "recibido",
+    };
+    const inquilino = construirActorRevision(
+      { ...INQUILINO, datos: { ocupacion: "empleado" } },
+      tipos,
+      [DOC_INQ_INGRESOS, segundo],
+    );
+
+    expect(inquilino.items).toHaveLength(2);
+    expect(inquilino.items.map((item) => item.documentoId)).toEqual([
+      "doc-2",
+      "doc-4",
+    ]);
+    expect(inquilino.items.map((item) => item.nombreArchivo)).toEqual([
+      "ingresos.pdf",
+      "ingresos-2.pdf",
+    ]);
+  });
+
+  it("aplica condiciones de ocupación y garantía del fiador", () => {
+    const tipos: TipoDocumentoAplicable[] = [
+      {
+        ...TIPOS[0],
+        id: "t-csf-ind",
+        codigo: "constancia_situacion_fiscal_independiente",
+        roles_aplicables: ["inquilino"],
+        condicion: "ocupacion_independiente",
+      },
+      {
+        ...TIPOS[1],
+        condicion: "fiador_ingresos",
+      },
+      {
+        ...TIPOS[0],
+        id: "t-predial",
+        codigo: "predial",
+        roles_aplicables: ["arrendador", "fiador"],
+        condicion: "fiador_propiedad",
+      },
+    ];
+
+    const inquilinoIndependiente = construirActorRevision(
+      { ...INQUILINO, datos: { ocupacion: "independiente" } },
+      tipos,
+      [],
+    );
+    const inquilinoEmpleado = construirActorRevision(
+      { ...INQUILINO, datos: { ocupacion: "empleado" } },
+      tipos,
+      [],
+    );
+    const fiadorPropiedad = construirActorRevision(
+      { ...FIADOR, datos: { garantia_tipo: "propiedad" } },
+      tipos,
+      [],
+    );
+    const fiadorIngresos = construirActorRevision(
+      { ...FIADOR, datos: { garantia_tipo: "ingresos" } },
+      tipos,
+      [],
+    );
+
+    expect(inquilinoIndependiente.items.map((item) => item.codigo)).toContain(
+      "constancia_situacion_fiscal_independiente",
+    );
+    expect(inquilinoEmpleado.items.map((item) => item.codigo)).not.toContain(
+      "constancia_situacion_fiscal_independiente",
+    );
+    expect(fiadorPropiedad.items.map((item) => item.codigo)).toEqual(["predial"]);
+    expect(fiadorIngresos.items.map((item) => item.codigo)).toEqual([
+      "comprobante_ingresos",
+    ]);
+  });
 });
 
 describe("resumen y conteos", () => {

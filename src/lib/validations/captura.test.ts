@@ -144,4 +144,87 @@ describe("validarCaptura", () => {
     });
     expect(result.ok).toBe(false);
   });
+
+  it("rechaza celular vacío en los tres actores", () => {
+    const arrendador = validarCaptura("arrendador", "fisica", {
+      ...base,
+      celular: " ",
+      datos: {},
+      inmueble: { tipo_inmueble: "habitacional", monto_renta: 10000 },
+    });
+    const inquilino = validarCaptura("inquilino", "fisica", {
+      ...base,
+      celular: "",
+      datos: { referencias },
+    });
+    const fiador = validarCaptura("fiador", "moral", {
+      ...base,
+      celular: "",
+      nombre: "Empresa SA",
+      datos: {},
+    });
+
+    expect(arrendador.ok).toBe(false);
+    expect(inquilino.ok).toBe(false);
+    expect(fiador.ok).toBe(false);
+    if (!arrendador.ok) {
+      expect(arrendador.error).toBe("El celular es obligatorio.");
+    }
+  });
+
+  it("omite ingresos y jefe inmediato del arrendador", () => {
+    const result = validarCaptura("arrendador", "fisica", {
+      ...base,
+      datos: {
+        ingresos_mensuales: "50000",
+        otros_ingresos: "10000",
+        jefe_inmediato_nombre: "Jefe",
+        mascotas: "No",
+      },
+      inmueble: { tipo_inmueble: "habitacional", monto_renta: 10000 },
+    });
+
+    expect(result.ok).toBe(true);
+    if (result.ok && result.parsed.tipo === "arrendador") {
+      expect(result.parsed.data.datos.mascotas).toBe("No");
+      expect("ingresos_mensuales" in result.parsed.data.datos).toBe(false);
+      expect("jefe_inmediato_nombre" in result.parsed.data.datos).toBe(false);
+    }
+  });
+
+  it("exige tipo de garantía al fiador persona física", () => {
+    const sinGarantia = validarCaptura("fiador", "fisica", {
+      ...base,
+      datos: { referencias },
+    });
+    expect(sinGarantia.ok).toBe(false);
+    if (!sinGarantia.ok) {
+      expect(sinGarantia.error).toContain("garantía");
+    }
+
+    const propiedadSinDireccion = validarCaptura("fiador", "fisica", {
+      ...base,
+      datos: { referencias, garantia_tipo: "propiedad" },
+    });
+    expect(propiedadSinDireccion.ok).toBe(false);
+    if (!propiedadSinDireccion.ok) {
+      expect(propiedadSinDireccion.error).toContain("dirección");
+
+      const conDireccion = validarCaptura("fiador", "fisica", {
+        ...base,
+        datos: {
+          referencias,
+          garantia_tipo: "propiedad",
+          propiedad_garantia_direccion: "Calle Reforma 123",
+        },
+      });
+      expect(conDireccion.ok).toBe(true);
+    }
+
+    const conIngresos = validarCaptura("fiador", "fisica", {
+      ...base,
+      datos: { referencias, garantia_tipo: "ingresos" },
+    });
+    expect(conIngresos.ok).toBe(true);
+  });
 });

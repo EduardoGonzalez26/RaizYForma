@@ -629,6 +629,8 @@ export async function crearPaqueteZip(
     JSON.stringify(paquete.historial, null, 2),
   );
 
+  const rutasUsadas = new Set<string>();
+
   for (const actor of paquete.actores) {
     for (const documento of actor.documentos) {
       if (!documento.contenido) {
@@ -637,9 +639,22 @@ export async function crearPaqueteZip(
 
       const ruta = rutaZipDocumento(actor.rol, documento);
 
-      if (ruta) {
-        zip.file(ruta, documento.contenido);
+      if (!ruta) {
+        continue;
       }
+
+      let rutaFinal = ruta;
+      let sufijo = 2;
+
+      while (rutasUsadas.has(rutaFinal)) {
+        const extension = ruta.match(/\.[^./]+$/)?.[0] ?? "";
+        const base = extension ? ruta.slice(0, -extension.length) : ruta;
+        rutaFinal = `${base}-${sufijo}${extension}`;
+        sufijo += 1;
+      }
+
+      rutasUsadas.add(rutaFinal);
+      zip.file(rutaFinal, documento.contenido);
     }
   }
 
